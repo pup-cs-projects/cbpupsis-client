@@ -7,6 +7,7 @@ import { HomePage } from "../features/dashboard/HomePage";
 import { AddDropPage } from "../features/enrollment/AddDropPage";
 import { CertificatePage } from "../features/enrollment/CertificatePage";
 import { EnrollmentPage } from "../features/enrollment/EnrollmentPage";
+import { EvaluationsPage } from "../features/evaluations/EvaluationsPage";
 import { GradesPage } from "../features/grades/GradesPage";
 import { ProfilePage } from "../features/profile/ProfilePage";
 import { GoogleCalendarCallbackPage } from "../features/schedule/GoogleCalendarCallbackPage";
@@ -122,6 +123,14 @@ export function createAppRouter(history?: RouterHistory) {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
         },
         component: CertificatePage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/evaluations",
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: EvaluationsPage,
       }),
       // Public: anyone checks a printed certificate by its token, signed in or not.
       createRoute({
