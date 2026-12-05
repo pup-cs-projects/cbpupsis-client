@@ -1,8 +1,5 @@
 import { ApiError, errorMessage } from "@cbpupsis/shared/api";
-import {
-  RATING_VALUES,
-  type SectionEvaluationResult,
-} from "@cbpupsis/shared/evaluations/results";
+import { RATING_VALUES, type SectionEvaluationResult } from "@cbpupsis/shared/evaluations/results";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
@@ -96,11 +93,7 @@ export function EvaluationResultsPage({
       return (
         <div role="alert" className={card}>
           <p>{errorMessage(results.error)}</p>
-          <button
-            type="button"
-            className={button + " mt-4"}
-            onClick={() => void results.refetch()}
-          >
+          <button type="button" className={button + " mt-4"} onClick={() => void results.refetch()}>
             Retry
           </button>
         </div>

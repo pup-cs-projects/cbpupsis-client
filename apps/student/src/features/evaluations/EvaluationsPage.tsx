@@ -135,9 +135,7 @@ export function EvaluationsPage() {
             <Send className="text-brand-maroon mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <div>
               <p className="text-brand-maroon font-bold">Evaluation sent</p>
-              <p className="text-brand-ink mt-1 text-sm">
-                Thank you. {sent} now shows as Done.
-              </p>
+              <p className="text-brand-ink mt-1 text-sm">Thank you. {sent} now shows as Done.</p>
             </div>
           </div>
         )}
@@ -188,12 +186,13 @@ export function EvaluationsPage() {
                       }}
                       className={`${secondaryButton} mt-4`}
                       aria-expanded={openSectionId === section.sectionId}
+                      aria-label={`Evaluate ${shortLabel(section)}`}
                       onClick={() => {
                         setSent(null);
                         setOpenSectionId(section.sectionId);
                       }}
                     >
-                      Evaluate<span className="sr-only"> {shortLabel(section)}</span>
+                      Evaluate
                     </button>
                   )}
                 </li>
@@ -288,7 +287,9 @@ function EvaluationForm({
     submit.mutate(
       {
         sectionId: section.sectionId,
-        ratings: Object.fromEntries(questions.map((question) => [question.id, ratings[question.id]!])),
+        ratings: Object.fromEntries(
+          questions.map((question) => [question.id, ratings[question.id]!]),
+        ),
         comment: comment.trim() || null,
       },
       { onSuccess: onSent },
@@ -324,7 +325,12 @@ function EvaluationForm({
         </div>
       </div>
 
-      <form noValidate onSubmit={handleSubmit} aria-labelledby={`${id}-title`} className="space-y-4">
+      <form
+        noValidate
+        onSubmit={handleSubmit}
+        aria-labelledby={`${id}-title`}
+        className="space-y-4"
+      >
         <div className={card}>
           <h3 className="text-brand-ink text-base font-bold">Ratings</h3>
           {/* Said before the first question (SRS 4.3), so the student knows what is kept. */}
@@ -407,7 +413,10 @@ function EvaluationForm({
         </div>
 
         {problem && (
-          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+          <p
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
+          >
             {problem}
           </p>
         )}

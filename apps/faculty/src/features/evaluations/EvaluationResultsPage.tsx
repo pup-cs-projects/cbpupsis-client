@@ -22,9 +22,7 @@ export function EvaluationResultsPage({ sectionId }: { sectionId: string }) {
   // Not the caller's section: the API answers 404, and so does the page.
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
   const data = query.data;
-  const title = data
-    ? [data.courseCode, data.sectionName].filter(Boolean).join(" · ")
-    : null;
+  const title = data ? [data.courseCode, data.sectionName].filter(Boolean).join(" · ") : null;
 
   return (
     <DashboardLayout>

@@ -149,9 +149,7 @@ describe("admin EvaluationResultsPage (US-FORM-001)", () => {
 
   it("AC-FORM-001.5: says so when no results are in scope", async () => {
     openAs("dean", page([]));
-    expect(
-      await screen.findByText("No evaluation results in your scope yet."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("No evaluation results in your scope yet.")).toBeInTheDocument();
   });
 
   it("AC-FORM-001.5: shows an error with a Retry button that loads the results again", async () => {

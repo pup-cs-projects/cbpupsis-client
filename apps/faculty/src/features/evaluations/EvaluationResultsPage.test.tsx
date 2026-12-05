@@ -50,7 +50,10 @@ function open(reply: NonNullable<Parameters<typeof renderFaculty>[1]>[string]) {
 describe("faculty EvaluationResultsPage (US-FORM-001)", () => {
   it("AC-FORM-001.5: shows totals per question and the comments, with no names", async () => {
     const view = open({ status: 200, body: shown });
-    await screen.findByRole("heading", { level: 1, name: /Evaluation results · COMP 016 · BSCS 2-1/ });
+    await screen.findByRole("heading", {
+      level: 1,
+      name: /Evaluation results · COMP 016 · BSCS 2-1/,
+    });
     expect(screen.getByText("6 responses")).toBeInTheDocument();
 
     const question = screen
@@ -61,10 +64,11 @@ describe("faculty EvaluationResultsPage (US-FORM-001)", () => {
     expect(within(question).getByText("2 Fair").nextElementSibling).toHaveTextContent("1");
 
     const comments = screen.getByRole("heading", { name: "Comments" }).closest("section")!;
-    expect(within(comments).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Clear lessons and fair grading.",
-      "More examples, please.",
-    ]);
+    expect(
+      within(comments)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Clear lessons and fair grading.", "More examples, please."]);
     expect(view.calls.filter((call) => call.route === ROUTE)).toHaveLength(1);
   });
 
@@ -110,7 +114,7 @@ describe("faculty EvaluationResultsPage (US-FORM-001)", () => {
   ])("has no axe violations with %s", async (_, body) => {
     const { container } = open({ status: 200, body });
     await screen.findByRole("heading", { level: 1, name: /COMP 016/ });
-    await screen.findByRole("heading", { level: 2 });
+    expect((await screen.findAllByRole("heading", { level: 2 })).length).toBeGreaterThan(0);
     expect(
       (await axe.run(container, { rules: { "color-contrast": { enabled: false } } })).violations,
     ).toEqual([]);

@@ -183,9 +183,7 @@ describe("EvaluationsPage (US-FORM-001)", () => {
     await fillForm(user);
     await user.click(screen.getByRole("button", { name: "Send evaluation" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "You already evaluated this class.",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("You already evaluated this class.");
     const web = await classCard("COMP 016 Web Development");
     expect(within(web).getByText("Done")).toBeInTheDocument();
   });

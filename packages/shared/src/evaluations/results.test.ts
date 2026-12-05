@@ -40,9 +40,7 @@ describe("evaluation results api (US-FORM-001)", () => {
     const client = http();
     client.request.mockResolvedValue(result);
     const parsed = await createFacultyEvaluationResultsApi(client).section("token", "s/1");
-    expect(client.request.mock.calls[0]?.[0]).toBe(
-      "/faculty/sections/s%2F1/evaluation-results",
-    );
+    expect(client.request.mock.calls[0]?.[0]).toBe("/faculty/sections/s%2F1/evaluation-results");
     expect(parsed.questions[0]?.counts).toEqual({ "1": 0, "2": 0, "3": 1, "4": 2, "5": 3 });
     expect(parsed.comments).toEqual(["Clear lessons."]);
   });

@@ -1,7 +1,4 @@
-import {
-  RATING_VALUES,
-  type SectionEvaluationResult,
-} from "@cbpupsis/shared/evaluations/results";
+import { RATING_VALUES, type SectionEvaluationResult } from "@cbpupsis/shared/evaluations/results";
 import { useId } from "react";
 import { gradeCard } from "../grades/gradeStyles";
 
