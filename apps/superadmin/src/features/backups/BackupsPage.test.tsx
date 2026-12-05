@@ -309,7 +309,7 @@ describe("Backups page (US-ADM-001)", () => {
     });
 
     expect(await screen.findByText("Restore failed")).toBeInTheDocument();
-    expect(screen.getByText(CHECKSUM)).toBeInTheDocument();
+    expect(await screen.findByText(CHECKSUM)).toBeInTheDocument();
   });
 
   it("AC-ADM-001.6: shows a running restore's progress and reads it every 10 seconds until it succeeds", async () => {
@@ -429,7 +429,9 @@ describe("Backups page (US-ADM-001)", () => {
     await user.click(link);
     await waitFor(() => expect(router.state.location.pathname).toBe("/backups"));
     expect(await screen.findByRole("heading", { name: "Backups", level: 1 })).toBeInTheDocument();
-    expect(within(nav).getByRole("link", { name: "Backups" })).toHaveAttribute(
+    // The shell re-renders on the new page, so read the navigation again.
+    const navAfter = screen.getByRole("navigation", { name: "Superadmin" });
+    expect(within(navAfter).getByRole("link", { name: "Backups" })).toHaveAttribute(
       "aria-current",
       "page",
     );

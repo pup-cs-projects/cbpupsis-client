@@ -195,8 +195,13 @@ function BackupCard({
           {status === null ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-brand-muted text-sm">No restore requested.</p>
-              <button type="button" className={button} onClick={onRequest}>
-                Request restore<span className="sr-only"> of the backup from {created}</span>
+              <button
+                type="button"
+                className={button}
+                aria-label={`Request restore of the backup from ${created}`}
+                onClick={onRequest}
+              >
+                Request restore
               </button>
             </div>
           ) : (
@@ -293,10 +298,14 @@ function RestorePanel({
           type="button"
           className={primary}
           disabled={approve.isPending}
+          aria-label={
+            approve.isPending
+              ? `Approving the restore of the backup from ${created}`
+              : `Approve restore of the backup from ${created}`
+          }
           onClick={() => approve.mutate()}
         >
           {approve.isPending ? "Approving…" : "Approve restore"}
-          <span className="sr-only"> of the backup from {created}</span>
         </button>
       )}
     </div>
