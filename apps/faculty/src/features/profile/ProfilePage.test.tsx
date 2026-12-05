@@ -55,6 +55,14 @@ it("AC-FAC-005.1/.3: displays every returned profile field and marks master fiel
   expect(screen.getAllByText(/Locked · Contact the Registrar/)).toHaveLength(3);
   expect(screen.getByLabelText("Qualifications")).toHaveValue("MS Computer Science");
 });
+it("AC-FAC-005.3: each locked field links to the records petition the API returns", async () => {
+  await open();
+  const links = screen.getAllByRole("link", { name: "records petition" });
+  expect(links).toHaveLength(3);
+  for (const link of links) expect(link).toHaveAttribute("href", profile.petitionRoute);
+  expect(screen.getByLabelText("Full name")).toHaveAccessibleDescription(/Locked/);
+  expect(screen.getByLabelText("Title / rank")).not.toHaveAccessibleDescription(/Locked/);
+});
 it("AC-FAC-005.2: PATCH sends only changed editable fields and confirms saved values", async () => {
   const saved = {
     ...profile,
