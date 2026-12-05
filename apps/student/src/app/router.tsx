@@ -13,6 +13,7 @@ import { GoogleCalendarCallbackPage } from "../features/schedule/GoogleCalendarC
 import { SchedulePage } from "../features/schedule/SchedulePage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { SignInPage } from "../features/sign-in/SignInPage";
+import { StandingPage } from "../features/standing/StandingPage";
 import { VerifyCertificatePage } from "../features/verify/VerifyCertificatePage";
 import { account } from "../lib/auth";
 
@@ -98,6 +99,14 @@ export function createAppRouter(history?: RouterHistory) {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
         },
         component: GradesPage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/standing",
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: StandingPage,
       }),
       createRoute({
         getParentRoute: () => rootRoute,

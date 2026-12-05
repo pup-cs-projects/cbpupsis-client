@@ -12,6 +12,7 @@ import {
 import { createStudentGradesApi } from "@cbpupsis/shared/grades";
 import { createStudentProfileApi } from "@cbpupsis/shared/profile";
 import { createStudentScheduleApi } from "@cbpupsis/shared/schedule";
+import { createStudentStandingApi } from "@cbpupsis/shared/standing";
 
 import { readStudentApiConfig } from "./apiConfig";
 
@@ -43,6 +44,9 @@ export const profileApi = createStudentProfileApi(apiClient);
 
 /** The student's course schedule and its PDF and .ics exports (US-STU-003). */
 export const scheduleApi = createStudentScheduleApi(apiClient);
+
+/** The student's academic standing and their standing appeals (US-ACAD-001). */
+export const standingApi = createStudentStandingApi(apiClient);
 
 /** The student's add and drop requests and the sections they may add (US-ENRL-004). */
 export const addDropApi = createStudentAddDropApi(apiClient);
