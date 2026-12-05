@@ -9,6 +9,7 @@ import {
   createStudentEnrollmentApi,
   createStudentWaiverApi,
 } from "@cbpupsis/shared/enrollment";
+import { createStudentEvaluationsApi } from "@cbpupsis/shared/evaluations/student";
 import { createStudentGradesApi } from "@cbpupsis/shared/grades";
 import { createStudentProfileApi } from "@cbpupsis/shared/profile";
 import { createStudentScheduleApi } from "@cbpupsis/shared/schedule";
@@ -56,6 +57,9 @@ export const studentAccountApi = createStudentAccountApi(apiClient);
 
 /** Paying the balance online: the payable account, the payment, its status, its receipt (US-FIN-002). */
 export const studentPaymentsApi = createStudentPaymentsApi(apiClient);
+
+/** The student's anonymous faculty evaluations, one per enrolled section (US-FORM-001). */
+export const evaluationsApi = createStudentEvaluationsApi(apiClient);
 
 /** This app's one session. Tokens stay in memory; a reload restores it from the refresh cookie. */
 export const session = createSession(authApi);

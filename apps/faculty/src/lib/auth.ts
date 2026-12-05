@@ -12,6 +12,7 @@ import { facultyGradesContract } from "@cbpupsis/shared/grades";
 import { createFacultyProfileApi } from "@cbpupsis/shared/profile";
 import { createFacultySectionsApi } from "@cbpupsis/shared/sections/faculty";
 import { createFacultyDashboardApi, createNotificationsApi } from "@cbpupsis/shared/dashboard";
+import { createFacultyEvaluationResultsApi } from "@cbpupsis/shared/evaluations/results";
 
 export const apiClient = createApiClient(
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8002/api/v1",
@@ -27,6 +28,8 @@ export const facultyGradesApi = createFacultyGradesApi(apiClient, facultyGradesC
 export const facultySectionsApi = createFacultySectionsApi(apiClient);
 export const facultyProfileApi = createFacultyProfileApi(apiClient);
 export const facultyDashboardApi = createFacultyDashboardApi(apiClient);
+/** Anonymous evaluation results for the faculty member's own sections (US-FORM-001). */
+export const facultyEvaluationResultsApi = createFacultyEvaluationResultsApi(apiClient);
 
 /** This app's one session. Tokens stay in memory; a reload restores it from the refresh cookie. */
 export const session = createSession(authApi);

@@ -108,6 +108,7 @@ const NAV_SECTIONS: NavSection[] = [
     icon: <MailIcon />,
     children: [
       { label: "Add or Drop Courses", to: "/enrollment/add-drop" },
+      { label: "Evaluations", to: "/evaluations" },
       { label: "Track Requests" },
     ],
   },
