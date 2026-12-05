@@ -12,6 +12,7 @@ import { isReviewerRole } from "../enrollment-requests/reviewRules";
 import { isCatalogRole } from "../catalog/catalogUi";
 import { reportTabsFor } from "../reports/access";
 import { canManageFees } from "../fee-structures/access";
+import { canReadEvaluationResults } from "../evaluation-results/access";
 import { useProfile } from "./queries";
 
 /** Portal navigation and account wiring, separate from the dashboard page like student. */
@@ -99,6 +100,19 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                   ),
                 }
               : { label: "Enrollment" },
+            // Chair and Dean only: Registrar and Finance never see the item (US-FORM-001).
+            ...(canReadEvaluationResults(me.data?.position)
+              ? [
+                  {
+                    label: "Evaluation results",
+                    content: (
+                      <Link to="/evaluation-results" className={settingsLink}>
+                        Evaluation results
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
             { label: "Financial" },
             { label: "System Health" },
           ],
