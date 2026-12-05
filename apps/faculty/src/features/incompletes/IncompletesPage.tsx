@@ -7,6 +7,7 @@ import {
 import { ModalDialog } from "@cbpupsis/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
+import { Breadcrumb } from "../../components/Breadcrumb";
 import { DashboardLayout } from "../dashboard/DashboardLayout";
 import { facultyGradingDataSource, type FacultyGradingDataSource } from "../grades/dataSource";
 import { gradeButton, gradeCard, gradeDate, gradeField, gradePrimary } from "../grades/gradeStyles";
@@ -56,13 +57,8 @@ export function IncompletesPage({
   return (
     <DashboardLayout>
       <div className="space-y-6 px-4 py-8 sm:px-8">
-        {dataSource.completionAvailable === false && (
-          <p role="status" className={gradeCard}>
-            Completion filing is currently unavailable. You can review existing INC records below.
-          </p>
-        )}
         <header>
-          <p className="text-brand-muted text-sm">Academics / Grades</p>
+          <Breadcrumb items={[{ label: "Grades" }, { label: "Incomplete grades" }]} />
           <h1 className="text-brand-maroon mt-2 text-3xl font-bold">Incomplete grades</h1>
           <p className="text-brand-muted mt-2 max-w-2xl text-sm leading-relaxed">
             Review completion deadlines and file a completion for Dean endorsement. The recorded Inc
@@ -179,11 +175,7 @@ export function IncompletesPage({
                         <button
                           className={gradeButton}
                           aria-label={`File completion for ${item.studentName}`}
-                          disabled={
-                            dataSource.completionAvailable === false ||
-                            item.state !== "PENDING_COMPLETION" ||
-                            item.completionPending
-                          }
+                          disabled={item.state !== "PENDING_COMPLETION" || item.completionPending}
                           onClick={() => {
                             setNotice(null);
                             setSelection({ owner: me.data!.id, item });
@@ -234,7 +226,7 @@ function CompletionForm({
   onExpired: () => void;
 }) {
   const [mark, setMark] = useState("");
-  const [form, setForm] = useState<File | null>(null);
+  const [form, setForm] = useState("");
   const [fields, setFields] = useState<{ mark?: string; form?: string }>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -246,15 +238,15 @@ function CompletionForm({
     const normalized = normalizeGrade(mark, true);
     const errors = {
       ...(!normalized ? { mark: "Enter a completion mark from 1.00 to 3.00." } : {}),
-      ...(!form?.size ? { form: "Attach the completion form." } : {}),
+      ...(!form.trim() ? { form: "Enter the uploaded completion form reference." } : {}),
     };
     setFields(errors);
-    if (!normalized || !form?.size) return;
+    if (!normalized || !form.trim()) return;
     running.current = true;
     setBusy(true);
     setError(null);
     try {
-      await source.complete(item.id, { mark: normalized, form });
+      await source.complete(item.id, { mark: normalized, completionFormFileId: form.trim() });
       onFiled();
     } catch (failure) {
       setError(gradingErrorMessage(failure));
@@ -299,12 +291,12 @@ function CompletionForm({
           {fields.mark}
         </p>
         <label className="mt-4 block text-sm font-medium">
-          Completion form
+          Uploaded completion form reference
           <input
             className={gradeField + " mt-2"}
-            type="file"
+            type="text"
             disabled={busy || closed}
-            onChange={(event) => setForm(event.target.files?.[0] ?? null)}
+            onChange={(event) => setForm(event.target.value)}
             aria-invalid={!!fields.form}
             aria-describedby="completion-file-error"
           />
