@@ -15,11 +15,15 @@
     "./schedule": "./src/schedule/index.ts",
     "./enrollment": "./src/enrollment/index.ts",
     "./catalog": "./src/catalog/admin.ts",
+    "./backups": "./src/backups/superadmin.ts",
     "./fees": "./src/fees/index.ts",
     "./reports": "./src/reports/index.ts",
+    "./standing": "./src/standing/index.ts",
     "./grades/corrections": "./src/grades/corrections.ts",
     "./grades/correction-samples": "./src/grades/correctionSamples.ts",
     "./sections/faculty": "./src/sections/faculty.ts",
+    "./evaluations/student": "./src/evaluations/student.ts",
+    "./evaluations/results": "./src/evaluations/results.ts",
     "./grades/correction-contract": "./src/grades/correctionContract.ts"
   },
   "scripts": {

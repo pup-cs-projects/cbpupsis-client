@@ -92,6 +92,7 @@ const NAV_SECTIONS: NavSection[] = [
     children: [
       { label: "My Schedule", to: "/schedule" },
       { label: "My Grades", to: "/grades" },
+      { label: "Standing", to: "/standing" },
       { label: "Enrollment", to: "/enrollment" },
     ],
   },
@@ -107,6 +108,7 @@ const NAV_SECTIONS: NavSection[] = [
     icon: <MailIcon />,
     children: [
       { label: "Add or Drop Courses", to: "/enrollment/add-drop" },
+      { label: "Evaluations", to: "/evaluations" },
       { label: "Track Requests" },
     ],
   },
