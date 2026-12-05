@@ -60,7 +60,7 @@ export const APPEAL_STATE_LABELS: Record<AppealState, string> = {
 export function appealErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.code === "ACAD_APPEAL_NOT_ALLOWED")
-      return "Only a standing below Good Standing can be appealed, so there is nothing to appeal.";
+      return "Only Warning Level 2, Probation, College Dropping, or University Dismissal can be appealed, so this standing cannot be.";
     if (error.code === "ACAD_APPEAL_ALREADY_OPEN")
       return "You already have an appeal under review for this term. Wait for the Dean's decision before filing another.";
   }

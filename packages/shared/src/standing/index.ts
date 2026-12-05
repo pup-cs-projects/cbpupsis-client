@@ -1,5 +1,6 @@
 export {
   APPEAL_STATES,
+  APPEALABLE_STANDING_TIERS,
   isStandingTier,
   parseStandingAppeal,
   parseStandingAppeals,

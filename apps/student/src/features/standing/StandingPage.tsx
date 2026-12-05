@@ -165,7 +165,6 @@ export function StandingPage() {
 }
 
 function StandingCard({ standing }: { standing: StudentStanding }) {
-  const notGood = standing.standing !== "Good Standing";
   const term = standing.academicTermId ?? standing.term;
 
   return (
@@ -189,7 +188,7 @@ function StandingCard({ standing }: { standing: StudentStanding }) {
         <Figure label="Next term's load">{reductionLabel(standing)}</Figure>
       </dl>
 
-      {notGood && term && <AppealForm term={term} />}
+      {standing.appealAvailable && term && <AppealForm term={term} />}
     </section>
   );
 }

@@ -19,6 +19,18 @@ export function isStandingTier(value: string): value is StandingTier {
   return (STANDING_TIERS as readonly string[]).includes(value);
 }
 
+/**
+ * The tiers a student may appeal: the restricting ones. Mirrors the API's
+ * APPEALABLE_STANDING_TIERS (academic_standing/constants.py); Good Standing and Warning Level 1
+ * answer 409 ACAD_APPEAL_NOT_ALLOWED.
+ */
+export const APPEALABLE_STANDING_TIERS: readonly StandingTier[] = [
+  "Warning Level 2",
+  "Probation",
+  "College Dropping",
+  "University Dismissal",
+];
+
 export const APPEAL_STATES = ["PENDING_REVIEW", "GRANTED", "DENIED"] as const;
 export type AppealState = (typeof APPEAL_STATES)[number];
 

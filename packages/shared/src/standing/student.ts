@@ -1,6 +1,7 @@
 import type { ApiClient } from "../api/client";
 import * as parse from "../api/parse";
 import {
+  APPEALABLE_STANDING_TIERS,
   blankToNull,
   parseStandingAppeal,
   parseStandingAppeals,
@@ -25,6 +26,11 @@ export interface StudentStanding {
   term: string | null;
   /** ISO timestamp of the computation. */
   computedAt: string | null;
+  /**
+   * Whether the student may file an appeal now. The API's `appealAvailable` when it sends one;
+   * otherwise whether the tier is one of APPEALABLE_STANDING_TIERS.
+   */
+  appealAvailable: boolean;
 }
 
 export interface NewStandingAppeal {
@@ -43,14 +49,19 @@ function percentage(value: unknown): string | null {
 
 export function parseStudentStanding(value: unknown): StudentStanding {
   const raw = parse.record(value);
+  const standing = parse.string(raw.standing);
   return {
-    standing: parse.string(raw.standing),
+    standing,
     unitReduction: parse.nonNegativeInteger(raw.unitReduction),
     deficiencyPercentage: percentage(raw.deficiencyPercentage),
     consequence: typeof raw.consequence === "string" ? raw.consequence : parse.invalid(),
     academicTermId: blankToNull(raw.academicTermId),
     term: blankToNull(raw.term),
     computedAt: blankToNull(raw.computedAt),
+    appealAvailable:
+      raw.appealAvailable === undefined || raw.appealAvailable === null
+        ? (APPEALABLE_STANDING_TIERS as readonly string[]).includes(standing)
+        : parse.boolean(raw.appealAvailable),
   };
 }
 

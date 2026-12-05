@@ -108,7 +108,8 @@ describe("StandingPage tiers (US-ACAD-001)", () => {
       "Warning Level 1: your load next term is not reduced. It lifts when you pass every unit in a term.",
     );
     expect(card()).toHaveTextContent("15.00%");
-    expect(screen.getByRole("button", { name: "Appeal this standing" })).toBeEnabled();
+    // Warning Level 1 restricts nothing, so it cannot be appealed (409 ACAD_APPEAL_NOT_ALLOWED).
+    expect(screen.queryByRole("button", { name: "Appeal this standing" })).toBeNull();
   });
 
   it("AC-ACAD-001.3: Warning Level 2 lowers next term's ceiling by 3 units", async () => {
@@ -193,6 +194,24 @@ describe("StandingPage tiers (US-ACAD-001)", () => {
     expect(screen.queryByRole("button", { name: "Appeal this standing" })).toBeNull();
   });
 
+  it("AC-ACAD-001.7: once the Dean grants an appeal, the API's Good Standing shows with no button", async () => {
+    openPage({
+      [STANDING_ROUTE]: {
+        status: 200,
+        body: standing({ deficiencyPercentage: "40.00", appealAvailable: false }),
+      },
+      [APPEALS_ROUTE]: {
+        status: 200,
+        body: [appeal({ state: "GRANTED", remarks: "Medical records verified." })],
+      },
+    });
+    await loaded();
+    expectIconAndText("Good Standing");
+    expect(card()).toHaveTextContent("None");
+    expect(screen.queryByRole("button", { name: "Appeal this standing" })).toBeNull();
+    expect(await screen.findByText("Granted")).toBeInTheDocument();
+  });
+
   it("AC-ACAD-001.8: with no completed term, shows Good Standing and Not evaluated yet, never 0", async () => {
     openPage({
       [STANDING_ROUTE]: {
@@ -225,6 +244,39 @@ describe("StandingPage tiers (US-ACAD-001)", () => {
     await loaded();
     expectIconAndText(tier);
     expect(document.body).not.toHaveTextContent("Suspension");
+  });
+});
+
+describe("StandingPage appeal availability (US-ACAD-001)", () => {
+  it("AC-ACAD-001.10: Warning Level 1 shows no appeal button", async () => {
+    openPage({
+      [STANDING_ROUTE]: {
+        status: 200,
+        body: standing({ standing: "Warning Level 1", deficiencyPercentage: "10.00" }),
+      },
+    });
+    await loaded();
+    expect(screen.queryByRole("button", { name: "Appeal this standing" })).toBeNull();
+  });
+
+  it.each(["Warning Level 2", "Probation", "College Dropping", "University Dismissal"])(
+    "AC-ACAD-001.10: %s shows the appeal button",
+    async (tier) => {
+      openPage({ [STANDING_ROUTE]: { status: 200, body: standing({ standing: tier }) } });
+      await loaded();
+      expect(screen.getByRole("button", { name: "Appeal this standing" })).toBeEnabled();
+    },
+  );
+
+  it("AC-ACAD-001.10: follows the API's appealAvailable flag when it sends one", async () => {
+    openPage({
+      [STANDING_ROUTE]: {
+        status: 200,
+        body: standing({ standing: "Probation", unitReduction: 6, appealAvailable: false }),
+      },
+    });
+    await loaded();
+    expect(screen.queryByRole("button", { name: "Appeal this standing" })).toBeNull();
   });
 });
 
@@ -285,7 +337,7 @@ describe("StandingPage appeals (US-ACAD-001)", () => {
     await user.click(screen.getByRole("button", { name: "Send appeal" }));
     expect(
       await screen.findByText(
-        "Only a standing below Good Standing can be appealed, so there is nothing to appeal.",
+        "Only Warning Level 2, Probation, College Dropping, or University Dismissal can be appealed, so this standing cannot be.",
       ),
     ).toBeInTheDocument();
   });

@@ -49,6 +49,7 @@ describe("student standing API (US-ACAD-001)", () => {
       consequence: "Academic probation.",
       academicTermId: TERM_ID,
       term: "2025-2026 Second Semester",
+      appealAvailable: true,
     });
     expect(new URL(String(fetch.mock.calls[0]![0])).pathname).toBe("/api/v1/student/standing");
   });
@@ -65,6 +66,16 @@ describe("student standing API (US-ACAD-001)", () => {
     const standing = await api.standing("token");
     expect(standing.deficiencyPercentage).toBeNull();
     expect(standing.academicTermId).toBeNull();
+  });
+
+  it("AC-ACAD-001.10: offers an appeal only for a restricting tier, or as the API's flag says", async () => {
+    const base = { unitReduction: 0, deficiencyPercentage: "10.00", consequence: "x" };
+    stubFetch(Response.json({ ...base, standing: "Warning Level 1" }));
+    expect((await api.standing("token")).appealAvailable).toBe(false);
+    stubFetch(Response.json({ ...base, standing: "Warning Level 2" }));
+    expect((await api.standing("token")).appealAvailable).toBe(true);
+    stubFetch(Response.json({ ...base, standing: "Probation", appealAvailable: false }));
+    expect((await api.standing("token")).appealAvailable).toBe(false);
   });
 
   it("AC-ACAD-001.10: files an appeal with the term and reason as JSON", async () => {
