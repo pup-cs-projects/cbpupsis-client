@@ -131,6 +131,13 @@ function toApiError(response: Response, data: unknown): ApiError {
     envelope.allowedMarks.every((mark) => typeof mark === "string")
       ? { allowedMarks: envelope.allowedMarks }
       : {}),
+    // A closed evaluation period names its dates at the top level; either may be null.
+    ...(code === "EVALUATION_PERIOD_CLOSED"
+      ? {
+          opensAt: typeof envelope.opensAt === "string" ? envelope.opensAt : null,
+          closesAt: typeof envelope.closesAt === "string" ? envelope.closesAt : null,
+        }
+      : {}),
   };
   const reason =
     typeof envelope.reason === "string" && envelope.reason.trim()

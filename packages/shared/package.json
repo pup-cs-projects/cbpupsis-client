@@ -20,6 +20,8 @@
     "./grades/corrections": "./src/grades/corrections.ts",
     "./grades/correction-samples": "./src/grades/correctionSamples.ts",
     "./sections/faculty": "./src/sections/faculty.ts",
+    "./evaluations/student": "./src/evaluations/student.ts",
+    "./evaluations/results": "./src/evaluations/results.ts",
     "./grades/correction-contract": "./src/grades/correctionContract.ts"
   },
   "scripts": {

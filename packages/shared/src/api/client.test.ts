@@ -110,6 +110,21 @@ describe("createApiClient", () => {
     });
   });
 
+  it("AC-FORM-001.6: keeps a closed evaluation period's dates from the top of the envelope", async () => {
+    respond(403, {
+      code: "EVALUATION_PERIOD_CLOSED",
+      message: "The faculty evaluation period is closed.",
+      opensAt: "2026-11-01T00:00:00Z",
+      closesAt: null,
+    });
+    const error = await rejection(client.request("/student/evaluations"));
+    expect(error).toMatchObject({
+      status: 403,
+      code: "EVALUATION_PERIOD_CLOSED",
+      details: { opensAt: "2026-11-01T00:00:00Z", closesAt: null },
+    });
+  });
+
   it("reads a lockout's wait from the body (AC-101.4)", async () => {
     vi.useFakeTimers({ now: 1_000_000 });
     respond(423, { detail: "Locked", code: "AUTH_ACCOUNT_LOCKED", retry_after_seconds: 90 });
