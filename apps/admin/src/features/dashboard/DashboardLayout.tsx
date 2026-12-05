@@ -13,6 +13,7 @@ import { isCatalogRole } from "../catalog/catalogUi";
 import { reportTabsFor } from "../reports/access";
 import { canManageFees } from "../fee-structures/access";
 import { canReadEvaluationResults } from "../evaluation-results/access";
+import { canReadStandingAppeals } from "../standing-appeals/access";
 import { useProfile } from "./queries";
 
 /** Portal navigation and account wiring, separate from the dashboard page like student. */
@@ -78,6 +79,19 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                         className={settingsLink + " aria-[current=page]:bg-white/15"}
                       >
                         Enrollment requests
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
+            // Chair, Dean, and Registrar read standing appeals; Finance never sees the link.
+            ...(canReadStandingAppeals(me.data?.position)
+              ? [
+                  {
+                    label: "Standing appeals",
+                    content: (
+                      <Link to="/standing-appeals" className={settingsLink}>
+                        Standing appeals
                       </Link>
                     ),
                   },
