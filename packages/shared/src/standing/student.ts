@@ -38,6 +38,8 @@ export interface NewStandingAppeal {
   term: string;
   /** Why the student appeals: required, at most 2000 characters. */
   reason: string;
+  /** Optional https link to a supporting document (for example a shared drive file). */
+  supportingDocUrl?: string;
 }
 
 /** Pydantic sends a Decimal as a string ("15.00"); accept a number too. */
@@ -90,7 +92,11 @@ export function createStudentStandingApi(client: ApiClient) {
         await client.request("/student/standing-appeals", {
           method: "POST",
           accessToken,
-          body: { term: input.term, reason: input.reason },
+          body: {
+            term: input.term,
+            reason: input.reason,
+            ...(input.supportingDocUrl ? { supportingDocUrl: input.supportingDocUrl } : {}),
+          },
         }),
       );
     },

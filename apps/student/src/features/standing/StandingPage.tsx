@@ -21,6 +21,15 @@ const PRIMARY = `${BUTTON} bg-brand-crimson hover:bg-brand-crimson-dark text-whi
 const SECONDARY = `${BUTTON} border-brand-crimson text-brand-crimson hover:bg-brand-paper border bg-white`;
 const ICON = "mt-0.5 size-5 shrink-0";
 const REASON_MAX = 2000;
+const DOC_URL_MAX = 1000;
+
+function isHttpsUrl(value: string): boolean {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 /** The icon beside each tier; the tier's name always sits next to it in text. */
 function TierIcon({ tier }: { tier: string }) {
@@ -199,6 +208,8 @@ function AppealForm({ term }: { term: string }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
+  const [docUrl, setDocUrl] = useState("");
+  const [docUrlError, setDocUrlError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
   function submit(event: FormEvent) {
@@ -209,13 +220,20 @@ function AppealForm({ term }: { term: string }) {
       return;
     }
     setReasonError(null);
+    const link = docUrl.trim();
+    if (link && !isHttpsUrl(link)) {
+      setDocUrlError("Enter a link that starts with https://.");
+      return;
+    }
+    setDocUrlError(null);
     file.mutate(
-      { term, reason: text },
+      { term, reason: text, ...(link ? { supportingDocUrl: link } : {}) },
       {
         onSuccess: () => {
           setSent(true);
           setOpen(false);
           setReason("");
+          setDocUrl("");
         },
       },
     );
@@ -279,6 +297,35 @@ function AppealForm({ term }: { term: string }) {
             className="text-sm text-red-700"
           >
             {reasonError}
+          </p>
+          <label htmlFor={`${ids}-doc`} className="text-brand-ink block text-sm font-semibold">
+            Link to a supporting document (optional)
+          </label>
+          <input
+            id={`${ids}-doc`}
+            type="url"
+            inputMode="url"
+            value={docUrl}
+            maxLength={DOC_URL_MAX}
+            aria-invalid={!!docUrlError}
+            aria-describedby={`${ids}-doc-help ${ids}-doc-error`}
+            disabled={file.isPending}
+            onChange={(event) => {
+              setDocUrl(event.target.value);
+              setDocUrlError(null);
+            }}
+            className="border-brand-input-border text-brand-input-text w-full min-w-0 rounded-xl border bg-white px-3 py-2 text-base"
+          />
+          <p id={`${ids}-doc-help`} className="text-brand-muted text-xs">
+            For example a medical certificate shared from your PUP Google Drive. Share it with your
+            Dean.
+          </p>
+          <p
+            id={`${ids}-doc-error`}
+            role={docUrlError ? "alert" : undefined}
+            className="text-sm text-red-700"
+          >
+            {docUrlError}
           </p>
           {file.isError && (
             <p role="alert" className="flex items-start gap-2 text-sm text-red-700">

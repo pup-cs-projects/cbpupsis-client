@@ -318,6 +318,47 @@ describe("StandingPage appeals (US-ACAD-001)", () => {
     expect(within(list).queryByText("Dean's remarks")).toBeNull();
   });
 
+  it("AC-ACAD-001.10: sends an optional supporting document link with the appeal", async () => {
+    const user = userEvent.setup();
+    const api = openPage({ ...probation, [FILE_ROUTE]: { status: 201, body: appeal() } });
+    await loaded();
+    await user.click(screen.getByRole("button", { name: "Appeal this standing" }));
+    await user.type(screen.getByLabelText("Why are you appealing? (required)"), "Medical absence.");
+    await user.type(
+      screen.getByLabelText("Link to a supporting document (optional)"),
+      "https://drive.google.com/file/d/abc/view",
+    );
+    await user.click(screen.getByRole("button", { name: "Send appeal" }));
+
+    expect(await screen.findByText(/Appeal sent\./)).toBeInTheDocument();
+    expect(api.called(FILE_ROUTE)).toEqual([
+      expect.objectContaining({
+        body: {
+          term: TERM_ID,
+          reason: "Medical absence.",
+          supportingDocUrl: "https://drive.google.com/file/d/abc/view",
+        },
+      }),
+    ]);
+  });
+
+  it("refuses a supporting document link that is not https, without calling the API", async () => {
+    const user = userEvent.setup();
+    const api = openPage(probation);
+    await loaded();
+    await user.click(screen.getByRole("button", { name: "Appeal this standing" }));
+    await user.type(screen.getByLabelText("Why are you appealing? (required)"), "Reason");
+    await user.type(
+      screen.getByLabelText("Link to a supporting document (optional)"),
+      "http://example.com/doc",
+    );
+    await user.click(screen.getByRole("button", { name: "Send appeal" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Enter a link that starts with https://.",
+    );
+    expect(api.called(FILE_ROUTE)).toHaveLength(0);
+  });
+
   it("asks for a reason before sending, without calling the API", async () => {
     const user = userEvent.setup();
     const api = openPage(probation);
@@ -448,6 +489,8 @@ describe("StandingPage access", () => {
     const reason = screen.getByLabelText("Why are you appealing? (required)");
     expect(reason).toHaveFocus();
     await user.keyboard("Family emergency");
+    await user.tab();
+    expect(screen.getByLabelText("Link to a supporting document (optional)")).toHaveFocus();
     await user.tab();
     expect(screen.getByRole("button", { name: "Send appeal" })).toHaveFocus();
     await user.keyboard("{Enter}");
