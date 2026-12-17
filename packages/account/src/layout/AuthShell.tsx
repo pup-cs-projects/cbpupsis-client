@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import logo from "../assets/pup-logo.png";
@@ -68,12 +69,12 @@ export function AuthShell({
       <footer className="portal-footer text-brand-footer-text! min-h-[54px]! py-1!">
         <p className="text-xs!">© 2026 Polytechnic University of the Philippines</p>
         <nav aria-label="University information">
-          <a className="min-h-11! text-xs!" href="https://www.pup.edu.ph/privacy/">
-            Privacy Policy
-          </a>
-          <a className="min-h-11! text-xs!" href="https://www.pup.edu.ph/terms/">
-            Terms of Service
-          </a>
+          <Link className="min-h-11! text-xs!" to="/privacy">
+            Privacy Notice
+          </Link>
+          <Link className="min-h-11! text-xs!" to="/terms">
+            Terms of Use
+          </Link>
           <a className="min-h-11! text-xs!" href="https://www.pup.edu.ph/students/registrar">
             University Registrar
           </a>

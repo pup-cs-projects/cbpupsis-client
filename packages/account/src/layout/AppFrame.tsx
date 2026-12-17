@@ -4,10 +4,11 @@ import { AccountContext, type AccountConfig } from "../context";
 import { IdleWarning } from "../session/IdleWarning";
 import { SessionWatcher } from "../session/SessionWatcher";
 import { useIdleTimeout } from "../session/useIdleTimeout";
+import { useSearchEngineTags } from "./useSearchEngineTags";
 
 /**
  * The root of every page: the portal's account config for the screens below, session
- * redirects, and the idle warning over an inert page.
+ * redirects, the idle warning over an inert page, and the search engine tags.
  */
 export function AppFrame({ config }: { config: AccountConfig }) {
   return (
@@ -19,6 +20,7 @@ export function AppFrame({ config }: { config: AccountConfig }) {
 
 function Frame() {
   const { endsAt, stay, signOut, returnFocus } = useIdleTimeout();
+  useSearchEngineTags();
   const warning = endsAt !== null;
   return (
     <>
