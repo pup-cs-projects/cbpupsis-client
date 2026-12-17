@@ -93,6 +93,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: "My Schedule", to: "/schedule" },
       { label: "My Grades", to: "/grades" },
       { label: "Standing", to: "/standing" },
+      { label: "Academic Calendar", to: "/calendar" },
       { label: "Enrollment", to: "/enrollment" },
     ],
   },
