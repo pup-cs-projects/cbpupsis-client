@@ -17,8 +17,20 @@ export const REPORT_TABS = [
 
 export type ReportTab = (typeof REPORT_TABS)[number];
 
+export type ReportTabId = ReportTab["id"];
+
 export function reportTabsFor(position: string | undefined): ReportTab[] {
   return REPORT_TABS.filter((tab) => (tab.positions as readonly string[]).includes(position ?? ""));
+}
+
+/** True when `position` holds the permission behind tab `id`. */
+export function hasReportTab(position: string | undefined, id: ReportTabId): boolean {
+  return reportTabsFor(position).some((tab) => tab.id === id);
+}
+
+/** The tab a `?tab=` value names, or undefined for a missing or unknown value. */
+export function reportTabNamed(value: unknown): ReportTab | undefined {
+  return REPORT_TABS.find((tab) => tab.id === value);
 }
 
 /** Whose students the API counts for this position (AC-RPT-001.4). */
