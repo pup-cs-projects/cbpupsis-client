@@ -114,6 +114,18 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                   ),
                 }
               : { label: "Enrollment" },
+            ...(hasReportTab(me.data?.position, "academic")
+              ? [
+                  {
+                    label: "Academic",
+                    content: (
+                      <Link to="/reports" search={{ tab: "academic" }} className={settingsLink}>
+                        Academic
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
             // Chair and Dean only: Registrar and Finance never see the item (US-FORM-001).
             ...(canReadEvaluationResults(me.data?.position)
               ? [

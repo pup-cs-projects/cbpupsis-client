@@ -13,6 +13,13 @@ export const REPORT_TABS = [
     permission: "ReadEnrollmentReport",
     positions: ["chairperson", "dean", "registrar"],
   },
+  // AcademicReportReader also goes to Chair, Dean, and Registrar, never Finance (US-RPT-002).
+  {
+    id: "academic",
+    label: "Academic",
+    permission: "ReadAcademicReport",
+    positions: ["chairperson", "dean", "registrar"],
+  },
 ] as const;
 
 export type ReportTab = (typeof REPORT_TABS)[number];
@@ -46,4 +53,7 @@ export const reportKeys = {
   terms: (owner: string | undefined) => [...reportKeys.all, "terms", owner] as const,
   enrollment: (owner: string | undefined, filters: EnrollmentReportFilters | null) =>
     [...reportKeys.all, "enrollment", owner, filters] as const,
+  academic: (owner: string | undefined, report: string, filters: unknown) =>
+    [...reportKeys.all, "academic", report, owner, filters] as const,
+  courses: (owner: string | undefined) => [...reportKeys.all, "courses", owner] as const,
 };
