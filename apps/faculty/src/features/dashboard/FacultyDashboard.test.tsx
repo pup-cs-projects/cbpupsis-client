@@ -45,6 +45,13 @@ const defaults = {
   "GET /faculty/sections": { status: 200, body: sections },
   "GET /faculty/sections/section-1/grades": { status: 200, body: sheet },
   "GET /notifications": { status: 200, body: notifications },
+  "GET /academic-calendar/terms": {
+    status: 200,
+    body: {
+      current: { termId: "term-1", academicYear: "2026-2027", semester: "FIRST" },
+      next: { termId: "term-2", academicYear: "2026-2027", semester: "SECOND" },
+    },
+  },
 };
 beforeEach(() => vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null));
 afterEach(async () => {
@@ -80,7 +87,7 @@ it("loads the signed-in faculty name, real section metrics, deadlines, and notif
       .every((call) => call.authorization === "Bearer access-1"),
   ).toBe(true);
 });
-it("links the dashboard to the section roster, grade entry, profile, and INC pages", async () => {
+it("AC-FAC-006.4: links the dashboard to the section roster, grade entry, profile, and INC pages", async () => {
   const { user } = await open({
     "GET /faculty/sections/section-1/roster": { status: 200, body: rosterWire },
   });
@@ -105,14 +112,14 @@ it("links the dashboard to the section roster, grade entry, profile, and INC pag
     "/incompletes",
   );
 });
-it("shows real zeroes and empty states when no sections or notifications exist", async () => {
+it("AC-FAC-006.3: shows real zeroes and empty states when no sections or notifications exist", async () => {
   await open({
     "GET /faculty/sections": { status: 200, body: { ...sections, items: [], total: 0 } },
     "GET /notifications": { status: 200, body: { ...notifications, items: [], total: 0 } },
   });
   expect(metric("Students taught").getByText("0")).toBeInTheDocument();
   expect(metric("Assigned sections").getByText("0")).toBeInTheDocument();
-  expect(screen.getByText("No sections are assigned to you yet.")).toBeInTheDocument();
+  expect(screen.getByText("No sections are assigned to you for this term.")).toBeInTheDocument();
   expect(screen.getByText("No notifications yet.")).toBeInTheDocument();
 });
 it("keeps partial failures explicit rather than showing invented counts or an empty notification feed", async () => {
@@ -159,4 +166,31 @@ it("shows a loading status while assigned sections load", async () => {
 it("has no axe violations with live-contract fixture data", async () => {
   const { container } = await open();
   expect((await axe.run(container)).violations).toEqual([]);
+});
+it("AC-FAC-006.1: shows course, title, section, schedule, room, and enrolled over capacity", async () => {
+  await open();
+  const row = within(screen.getByRole("row", { name: /COMP 001/ }));
+  expect(row.getByText("Introduction to Computing")).toBeInTheDocument();
+  expect(row.getByText("BSCS 2-1")).toBeInTheDocument();
+  expect(row.getByText("Mon 7:30 AM to 9:00 AM")).toBeInTheDocument();
+  expect(row.getByText("Room 301")).toBeInTheDocument();
+  expect(row.getByText("32 / 40")).toBeInTheDocument();
+});
+it("AC-FAC-006.2: reloads the list for the term chosen in the picker", async () => {
+  const { user, called } = await open({
+    "GET /faculty/sections": [
+      { status: 200, body: sections },
+      {
+        status: 200,
+        body: { ...sections, items: [{ ...sectionWire, id: "section-9", courseCode: "COMP 099" }] },
+      },
+    ],
+    "GET /faculty/sections/section-9/grades": {
+      status: 200,
+      body: { ...sheet, sectionId: "section-9" },
+    },
+  });
+  await user.selectOptions(await screen.findByRole("combobox", { name: "Term" }), "term-2");
+  expect((await screen.findAllByText("COMP 099")).length).toBeGreaterThan(0);
+  expect(called("GET /faculty/sections").at(-1)?.search).toContain("termId=term-2");
 });

@@ -13,6 +13,27 @@ export interface FacultySection {
   capacity: number;
   status: string;
 }
+export interface SectionMeeting {
+  /** Monday is 0, Sunday is 6. */
+  day: number;
+  /** 24-hour "HH:MM" in Philippine time. */
+  start: string;
+  end: string;
+  room: string | null;
+}
+/** One row of the faculty home page list (US-FAC-006). */
+export interface FacultyListedSection extends FacultySection {
+  courseCode: string;
+  courseTitle: string;
+  termId: string;
+  meetings: SectionMeeting[];
+  enrolledCount: number;
+}
+export interface FacultyTermOption {
+  id: string;
+  label: string;
+  current: boolean;
+}
 export const ENROLLMENT_STATUSES = ["ENROLLED", "DROPPED", "WITHDRAWN"] as const;
 export const GRADE_STATUSES = ["PENDING", "DRAFT", "SUBMITTED", "INC"] as const;
 export interface RosterFilters {
@@ -55,10 +76,45 @@ export function parseSection(value: unknown): FacultySection {
   const row = p.record(value);
   return {
     id: p.string(row.id),
-    sectionName: p.string(row.section_name),
+    // The list now sends sectionName; the roster still sends the deprecated section_name.
+    sectionName: p.string(row.sectionName ?? row.section_name),
     capacity: p.nonNegativeInteger(row.capacity),
     status: p.string(row.status),
   };
+}
+const clock = (value: unknown) => {
+  const text = p.string(value);
+  return /^\d{2}:\d{2}(:\d{2})?$/.test(text) ? text.slice(0, 5) : p.invalid();
+};
+export function parseListedSection(value: unknown): FacultyListedSection {
+  const row = p.record(value);
+  return {
+    ...parseSection(row),
+    courseCode: p.string(row.courseCode),
+    courseTitle: p.string(row.courseTitle),
+    termId: p.string(row.termId),
+    meetings: p.array(row.meetings).map((item) => {
+      const meeting = p.record(item);
+      const day = p.nonNegativeInteger(meeting.day);
+      if (day > 6) p.invalid();
+      return {
+        day,
+        start: clock(meeting.start),
+        end: clock(meeting.end),
+        room: meeting.room === null || meeting.room === undefined ? null : p.string(meeting.room),
+      };
+    }),
+    enrolledCount: p.nonNegativeInteger(row.enrolledCount),
+  };
+}
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function twelveHour(time: string) {
+  const [h, m] = time.split(":").map(Number) as [number, number];
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+/** "Mon 7:30 AM to 9:00 AM" */
+export function formatMeetingTime(meeting: SectionMeeting): string {
+  return `${DAYS[meeting.day]} ${twelveHour(meeting.start)} to ${twelveHour(meeting.end)}`;
 }
 function query(filters: RosterFilters, paging?: { limit: number; offset: number }) {
   const params = new URLSearchParams();
@@ -74,15 +130,39 @@ const root = "/faculty/sections";
 const rosterPath = (id: string) => `${root}/${encodeURIComponent(id)}/roster`;
 export function createFacultySectionsApi(client: ApiClient) {
   return {
-    async sections(token: string, offset = 0, signal?: AbortSignal) {
+    /** Sections assigned to you; without a termId the API uses the current term. */
+    async sections(token: string, offset = 0, signal?: AbortSignal, termId?: string) {
+      const params = new URLSearchParams({ limit: "20", offset: String(offset) });
+      if (termId) params.set("termId", termId);
       return parsePage(
-        await client.request(`${root}?limit=20&offset=${offset}`, {
+        await client.request(`${root}?${params}`, {
           method: "GET",
           accessToken: token,
           signal,
         }),
-        parseSection,
+        parseListedSection,
       );
+    },
+    /** The current and next term, for the home page term picker. */
+    async termOptions(token: string, signal?: AbortSignal): Promise<FacultyTermOption[]> {
+      const body = p.record(
+        await client.request("/academic-calendar/terms", {
+          method: "GET",
+          accessToken: token,
+          signal,
+        }),
+      );
+      return (["current", "next"] as const).flatMap((key) => {
+        if (body[key] === null || body[key] === undefined) return [];
+        const term = p.record(body[key]);
+        return [
+          {
+            id: p.string(term.termId),
+            label: `${p.string(term.academicYear)} ${p.string(term.semester)}`,
+            current: key === "current",
+          },
+        ];
+      });
     },
     async roster(
       token: string,

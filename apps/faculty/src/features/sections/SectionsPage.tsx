@@ -7,9 +7,8 @@ import { Breadcrumb } from "../../components/Breadcrumb";
 import { DashboardLayout } from "../dashboard/DashboardLayout";
 import { gradeButton, gradeCard } from "../grades/gradeStyles";
 import { useMe } from "../sign-in/useFacultyAuth";
-import type { FacultySection } from "@cbpupsis/shared/sections/faculty";
+import type { FacultyListedSection } from "@cbpupsis/shared/sections/faculty";
 import { CourseSectionHeading } from "./CourseSectionHeading";
-import { useCourseLabel } from "./courseLabels";
 
 export function SectionsPage() {
   const me = useMe();
@@ -91,11 +90,10 @@ function SectionCard({
   section,
   ownerId,
 }: {
-  section: FacultySection;
+  section: FacultyListedSection;
   ownerId: string | undefined;
 }) {
-  const course = useCourseLabel(section.id, ownerId);
-  const target = [course.data?.courseCode, section.sectionName].filter(Boolean).join(", ");
+  const target = `${section.courseCode}, ${section.sectionName}`;
   const headingId = `assigned-course-${section.id}`;
   return (
     <article className={gradeCard}>
