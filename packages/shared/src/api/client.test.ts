@@ -125,6 +125,14 @@ describe("createApiClient", () => {
     });
   });
 
+  it("keeps the field a refusal names at the top of the envelope", async () => {
+    respond(409, { code: "USER_ALREADY_EXISTS", detail: "Taken.", field: "institutional_id" });
+
+    const error = await rejection(client.request("/admin/users"));
+
+    expect(error.details).toMatchObject({ field: "institutional_id" });
+  });
+
   it("reads a lockout's wait from the body (AC-101.4)", async () => {
     vi.useFakeTimers({ now: 1_000_000 });
     respond(423, { detail: "Locked", code: "AUTH_ACCOUNT_LOCKED", retry_after_seconds: 90 });

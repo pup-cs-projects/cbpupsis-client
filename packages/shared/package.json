@@ -16,6 +16,7 @@
     "./enrollment": "./src/enrollment/index.ts",
     "./catalog": "./src/catalog/admin.ts",
     "./backups": "./src/backups/superadmin.ts",
+    "./users": "./src/users/admin.ts",
     "./fees": "./src/fees/index.ts",
     "./reports": "./src/reports/index.ts",
     "./standing": "./src/standing/index.ts",

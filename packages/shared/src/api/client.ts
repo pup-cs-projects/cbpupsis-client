@@ -123,6 +123,9 @@ function toApiError(response: Response, data: unknown): ApiError {
   const details = {
     ...(isRecord(envelope.details) ? envelope.details : {}),
     ...(Array.isArray(envelope.unmet_rules) ? { unmet_rules: envelope.unmet_rules } : {}),
+    // The input a refusal is about, at the top level: a 409 USER_ALREADY_EXISTS names `email` or
+    // `institutional_id`, and a 400 INVALID_INPUT names the filter it rejected.
+    ...(typeof envelope.field === "string" ? { field: envelope.field } : {}),
     ...(code === "GRADE_MODE_MISMATCH" && typeof envelope.gradingMode === "string"
       ? { gradingMode: envelope.gradingMode }
       : {}),
