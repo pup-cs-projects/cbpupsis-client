@@ -151,7 +151,25 @@ describe("Dean Inc completions (US-FAC-001)", () => {
       await screen.findByText("This page is not available to your role.");
       expect(list).not.toHaveBeenCalled();
       expect(screen.queryByText("Carlo Cruz")).not.toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "INC completions" })).not.toBeInTheDocument();
+    },
+  );
+  // The link sits inside the Academics section, which starts closed.
+  it("AC-FAC-001.5: the Dean sees Inc completions in the Academics nav", async () => {
+    const { user } = openPage("dean");
+    await user.click(await screen.findByRole("button", { name: "Academics" }));
+    expect(await screen.findByRole("link", { name: "Inc completions" })).toHaveAttribute(
+      "href",
+      "/incomplete-completions",
+    );
+  });
+  it.each(["chairperson", "registrar", "finance"])(
+    "AC-FAC-001.5: %s does not see Inc completions in the nav",
+    async (role) => {
+      const { user } = openPage(role);
+      await screen.findByText("This page is not available to your role.");
+      await user.click(await screen.findByRole("button", { name: "Academics" }));
+      expect(await screen.findByText("Calendar")).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /Inc completions/i })).not.toBeInTheDocument();
     },
   );
   it("AC-FAC-001.5: endorses only after review and sends the loaded version", async () => {
