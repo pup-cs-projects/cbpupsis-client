@@ -1,5 +1,6 @@
 import type { ApiClient } from "../api/client";
 import * as parse from "../api/parse";
+import { financialReportEndpoints } from "./financial";
 
 /**
  * The enrollment report behind the admin reports page (US-RPT-001, API #198).
@@ -64,6 +65,7 @@ export function enrollmentReportQuery(
 
 export function createAdminReportsApi(client: ApiClient) {
   return {
+    ...financialReportEndpoints(client),
     async enrollment(
       accessToken: string,
       filters: EnrollmentReportFilters,

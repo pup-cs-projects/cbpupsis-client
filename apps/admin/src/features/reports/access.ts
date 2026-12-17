@@ -13,6 +13,13 @@ export const REPORT_TABS = [
     permission: "ReadEnrollmentReport",
     positions: ["chairperson", "dean", "registrar"],
   },
+  // FinancialReportReader goes to Finance alone; Chair, Dean, and Registrar get 403 (US-RPT-003).
+  {
+    id: "financial",
+    label: "Financial",
+    permission: "ReadFinancialReport",
+    positions: ["finance"],
+  },
 ] as const;
 
 export type ReportTab = (typeof REPORT_TABS)[number];
@@ -46,4 +53,7 @@ export const reportKeys = {
   terms: (owner: string | undefined) => [...reportKeys.all, "terms", owner] as const,
   enrollment: (owner: string | undefined, filters: EnrollmentReportFilters | null) =>
     [...reportKeys.all, "enrollment", owner, filters] as const,
+  financial: (owner: string | undefined, report: string, filters: unknown) =>
+    [...reportKeys.all, "financial", report, owner, filters] as const,
+  financeTerms: (owner: string | undefined) => [...reportKeys.all, "financeTerms", owner] as const,
 };

@@ -127,7 +127,16 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                   },
                 ]
               : []),
-            { label: "Financial" },
+            hasReportTab(me.data?.position, "financial")
+              ? {
+                  label: "Financial",
+                  content: (
+                    <Link to="/reports" search={{ tab: "financial" }} className={settingsLink}>
+                      Financial
+                    </Link>
+                  ),
+                }
+              : { label: "Financial" },
             { label: "System Health" },
           ],
         },
