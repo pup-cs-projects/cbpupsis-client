@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useRef, useState, type KeyboardEvent } from "react";
 import { DashboardLayout } from "../dashboard/DashboardLayout";
 import { useMe } from "../sign-in/useAdminAuth";
+import { AcademicReportsTab } from "./AcademicReportsTab";
+import type { AcademicReportsSource } from "./academicDataSource";
 import { FinancialReportsTab } from "./FinancialReportsTab";
 import type { FinancialReportsSource } from "./financialDataSource";
 import { reportTabNamed, reportTabsFor, type ReportTabId } from "./access";
@@ -17,9 +19,11 @@ import { button, card, NOT_AVAILABLE } from "./reportUi";
  */
 export function ReportsPage({
   dataSource = reportsDataSource,
+  academicSource,
   financialSource,
 }: {
   dataSource?: ReportsDataSource;
+  academicSource?: AcademicReportsSource;
   financialSource?: FinancialReportsSource;
 }) {
   const me = useMe();
@@ -147,6 +151,14 @@ export function ReportsPage({
                     owner={me.data.id}
                     position={position}
                     onForbidden={() => forbid("enrollment")}
+                  />
+                )}
+                {active.id === "academic" && (
+                  <AcademicReportsTab
+                    dataSource={academicSource}
+                    owner={me.data.id}
+                    position={position}
+                    onForbidden={() => forbid("academic")}
                   />
                 )}
                 {active.id === "financial" && (

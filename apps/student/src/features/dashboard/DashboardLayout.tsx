@@ -108,9 +108,11 @@ const NAV_SECTIONS: NavSection[] = [
     label: "Forms & Requests",
     icon: <MailIcon />,
     children: [
+      { label: "Shift Program", to: "/forms/shift" },
       { label: "Add or Drop Courses", to: "/enrollment/add-drop" },
       { label: "Evaluations", to: "/evaluations" },
-      { label: "Track Requests" },
+      { label: "Request Records", to: "/forms/records" },
+      { label: "My requests", to: "/petitions" },
     ],
   },
   // Profile, Settings (with Change Password), and Logout live in the header's account menu.
@@ -439,6 +441,13 @@ const SEARCH_TARGETS: { label: string; hint: string; to: LinkProps["to"]; keywor
     hint: "Forms and requests",
     to: "/enrollment/add-drop",
     keywords: "add drop courses subjects forms requests change load",
+  },
+  {
+    label: "My requests",
+    hint: "Every request and petition you filed, with its status",
+    to: "/petitions",
+    keywords:
+      "requests petitions appeals track status forms add drop overload waiver grade standing",
   },
   {
     label: "Billing & Payments",
