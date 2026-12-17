@@ -8,6 +8,8 @@ import { AddDropPage } from "../features/enrollment/AddDropPage";
 import { CertificatePage } from "../features/enrollment/CertificatePage";
 import { EnrollmentPage } from "../features/enrollment/EnrollmentPage";
 import { EvaluationsPage } from "../features/evaluations/EvaluationsPage";
+import { GradeAppealPage } from "../features/forms/GradeAppealPage";
+import { parseGradeAppealSearch } from "../features/forms/useGradeAppeals";
 import { RecordsRequestPage } from "../features/forms/RecordsRequestPage";
 import { ShiftRequestPage } from "../features/forms/ShiftRequestPage";
 import { GradesPage } from "../features/grades/GradesPage";
@@ -110,6 +112,15 @@ export function createAppRouter(history?: RouterHistory) {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
         },
         component: StandingPage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/forms/grade-appeal",
+        validateSearch: parseGradeAppealSearch,
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: GradeAppealPage,
       }),
       createRoute({
         getParentRoute: () => rootRoute,

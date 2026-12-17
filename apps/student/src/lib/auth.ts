@@ -10,6 +10,7 @@ import {
   createStudentWaiverApi,
 } from "@cbpupsis/shared/enrollment";
 import { createStudentEvaluationsApi } from "@cbpupsis/shared/evaluations/student";
+import { createStudentGradeAppealsApi } from "@cbpupsis/shared/forms/grade-appeals";
 import { createStudentRecordsRequestsApi } from "@cbpupsis/shared/forms/records-requests";
 import { createStudentGradesApi } from "@cbpupsis/shared/grades";
 import { createStudentProfileApi } from "@cbpupsis/shared/profile";
@@ -65,6 +66,9 @@ export const studentPaymentsApi = createStudentPaymentsApi(apiClient);
 
 /** The student's anonymous faculty evaluations, one per enrolled section (US-FORM-001). */
 export const evaluationsApi = createStudentEvaluationsApi(apiClient);
+
+/** The student's grade appeals: file one with evidence, and follow it (US-FORM-002). */
+export const gradeAppealsApi = createStudentGradeAppealsApi(apiClient);
 
 /** The student's transcript and honorable dismissal requests (US-FORM-005). */
 export const recordsRequestsApi = createStudentRecordsRequestsApi(apiClient);

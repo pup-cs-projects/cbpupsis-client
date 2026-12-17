@@ -125,6 +125,31 @@ describe("createApiClient", () => {
     });
   });
 
+  it("AC-FORM-002.4: keeps a refused upload's field, formats, and size limit", async () => {
+    respond(413, {
+      code: "FILE_TOO_LARGE",
+      detail: "The file must be at most 5 MB.",
+      field: "file",
+      acceptedFormats: ["application/pdf", "image/jpeg", "image/png"],
+      maxBytes: 5242880,
+    });
+    const error = await rejection(client.request("/student/grade-appeals"));
+    expect(error).toMatchObject({
+      status: 413,
+      details: {
+        field: "file",
+        acceptedFormats: ["application/pdf", "image/jpeg", "image/png"],
+        maxBytes: 5242880,
+      },
+    });
+  });
+
+  it("AC-FORM-002.5: keeps the open appeal's id from a 409", async () => {
+    respond(409, { code: "GRADE_APPEAL_ALREADY_OPEN", detail: "Open.", appealId: "appeal-1" });
+    const error = await rejection(client.request("/student/grade-appeals"));
+    expect(error).toMatchObject({ details: { appealId: "appeal-1" } });
+  });
+
   it("reads a lockout's wait from the body (AC-101.4)", async () => {
     vi.useFakeTimers({ now: 1_000_000 });
     respond(423, { detail: "Locked", code: "AUTH_ACCOUNT_LOCKED", retry_after_seconds: 90 });

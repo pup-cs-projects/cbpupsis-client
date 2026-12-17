@@ -67,6 +67,7 @@ function toTermGrades(record: TranscriptTerm, standing: string | null): TermGrad
     appealDeadlineDays: null,
     grades: record.courses.map((course): GradeEntry => ({
       id: course.enrollmentId,
+      sectionId: course.sectionId,
       courseCode: course.code,
       courseTitle: course.title,
       units: course.units,

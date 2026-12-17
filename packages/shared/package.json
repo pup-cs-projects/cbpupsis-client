@@ -19,6 +19,7 @@
     "./fees": "./src/fees/index.ts",
     "./reports": "./src/reports/index.ts",
     "./standing": "./src/standing/index.ts",
+    "./forms/grade-appeals": "./src/forms/gradeAppeals.ts",
     "./forms/shift-requests": "./src/forms/shiftRequests.ts",
     "./grades/corrections": "./src/grades/corrections.ts",
     "./grades/correction-samples": "./src/grades/correctionSamples.ts",
