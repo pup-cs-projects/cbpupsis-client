@@ -10,6 +10,7 @@ import {
   createStudentWaiverApi,
 } from "@cbpupsis/shared/enrollment";
 import { createStudentEvaluationsApi } from "@cbpupsis/shared/evaluations/student";
+import { createStudentRecordsRequestsApi } from "@cbpupsis/shared/forms/records-requests";
 import { createStudentGradesApi } from "@cbpupsis/shared/grades";
 import { createStudentProfileApi } from "@cbpupsis/shared/profile";
 import { createStudentScheduleApi } from "@cbpupsis/shared/schedule";
@@ -60,6 +61,9 @@ export const studentPaymentsApi = createStudentPaymentsApi(apiClient);
 
 /** The student's anonymous faculty evaluations, one per enrolled section (US-FORM-001). */
 export const evaluationsApi = createStudentEvaluationsApi(apiClient);
+
+/** The student's transcript and honorable dismissal requests (US-FORM-005). */
+export const recordsRequestsApi = createStudentRecordsRequestsApi(apiClient);
 
 /** This app's one session. Tokens stay in memory; a reload restores it from the refresh cookie. */
 export const session = createSession(authApi);
