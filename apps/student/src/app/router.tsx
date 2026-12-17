@@ -10,6 +10,8 @@ import { EnrollmentPage } from "../features/enrollment/EnrollmentPage";
 import { EvaluationsPage } from "../features/evaluations/EvaluationsPage";
 import { GradeAppealPage } from "../features/forms/GradeAppealPage";
 import { parseGradeAppealSearch } from "../features/forms/useGradeAppeals";
+import { RecordsRequestPage } from "../features/forms/RecordsRequestPage";
+import { ShiftRequestPage } from "../features/forms/ShiftRequestPage";
 import { GradesPage } from "../features/grades/GradesPage";
 import { ProfilePage } from "../features/profile/ProfilePage";
 import { GoogleCalendarCallbackPage } from "../features/schedule/GoogleCalendarCallbackPage";
@@ -122,6 +124,14 @@ export function createAppRouter(history?: RouterHistory) {
       }),
       createRoute({
         getParentRoute: () => rootRoute,
+        path: "/forms/shift",
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: ShiftRequestPage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
         path: "/enrollment/add-drop",
         beforeLoad: () => {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
@@ -151,6 +161,14 @@ export function createAppRouter(history?: RouterHistory) {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
         },
         component: EvaluationsPage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/forms/records",
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: RecordsRequestPage,
       }),
       // Public: anyone checks a printed certificate by its token, signed in or not.
       createRoute({

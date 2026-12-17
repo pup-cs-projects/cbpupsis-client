@@ -20,12 +20,14 @@
     "./reports": "./src/reports/index.ts",
     "./standing": "./src/standing/index.ts",
     "./forms/grade-appeals": "./src/forms/gradeAppeals.ts",
+    "./forms/shift-requests": "./src/forms/shiftRequests.ts",
     "./grades/corrections": "./src/grades/corrections.ts",
     "./grades/correction-samples": "./src/grades/correctionSamples.ts",
     "./sections/faculty": "./src/sections/faculty.ts",
     "./evaluations/student": "./src/evaluations/student.ts",
     "./evaluations/results": "./src/evaluations/results.ts",
-    "./grades/correction-contract": "./src/grades/correctionContract.ts"
+    "./grades/correction-contract": "./src/grades/correctionContract.ts",
+    "./forms/records-requests": "./src/forms/recordsRequests.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
