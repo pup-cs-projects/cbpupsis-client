@@ -26,3 +26,15 @@ export {
   type StandingReportFilters,
   type StandingReportRow,
 } from "./academic";
+export {
+  parseCollectionsReport,
+  parseRevenueReport,
+  type CollectionFigures,
+  type CollectionProgramRow,
+  type CollectionsReport,
+  type CollectionsReportFilters,
+  type FinancialExportFormat,
+  type RevenueReport,
+  type RevenueReportFilters,
+  type RevenueRow,
+} from "./financial";

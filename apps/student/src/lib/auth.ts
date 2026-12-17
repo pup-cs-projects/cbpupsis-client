@@ -1,6 +1,7 @@
 import type { AccountConfig } from "@cbpupsis/account";
 import { createStudentAccountApi, createStudentPaymentsApi } from "@cbpupsis/shared/account";
 import { createApiClient } from "@cbpupsis/shared/api";
+import { createAcademicCalendarApi } from "@cbpupsis/shared/calendar";
 import { createPasswordApi, createSession, createStudentAuthApi } from "@cbpupsis/shared/auth";
 import { createNotificationsApi, createStudentDashboardApi } from "@cbpupsis/shared/dashboard";
 import {
@@ -55,6 +56,9 @@ export const standingApi = createStudentStandingApi(apiClient);
 
 /** The student's requests to shift to a program in another college (US-FORM-004). */
 export const shiftRequestsApi = createStudentShiftRequestsApi(apiClient);
+
+/** The current and next term's dates, periods, and holidays (US-ACAD-003). */
+export const calendarApi = createAcademicCalendarApi(apiClient);
 
 /** The student's add and drop requests and the sections they may add (US-ENRL-004). */
 export const addDropApi = createStudentAddDropApi(apiClient);

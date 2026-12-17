@@ -9,16 +9,33 @@ import {
   ErrorAlert,
   Notice,
 } from "@cbpupsis/ui";
+import { formatMeetingTime } from "@cbpupsis/shared/sections/faculty";
 import { Link, useSearch } from "@tanstack/react-router";
+import { useState } from "react";
 import "@cbpupsis/account/styles.css";
 import { gradeButton, gradeDate } from "../grades/gradeStyles";
 import { useMe } from "../sign-in/useFacultyAuth";
 import { DashboardLayout } from "./DashboardLayout";
-import { useDashboard, useProfile } from "./queries";
+import { useDashboard, useProfile, useTermOptions } from "./queries";
 
+function Schedule({ section }: { section: FacultyDashboardSection }) {
+  if (!section.meetings.length) return <span>No schedule yet</span>;
+  return (
+    <ul className="space-y-1">
+      {section.meetings.map((m) => (
+        <li key={`${m.day}-${m.start}`}>
+          {formatMeetingTime(m)}
+          <span className="text-brand-muted block text-xs">{m.room ?? "Room not assigned"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+const enrolled = (section: FacultyDashboardSection) =>
+  `${section.enrolledCount} / ${section.capacity}`;
 function SectionLinks({ section }: { section: FacultyDashboardSection }) {
   // Several sections can share a name (BSCS 1-1), so link names also carry the course code.
-  const target = [section.courseCode, section.sectionName].filter(Boolean).join(", ");
+  const target = `${section.courseCode}, ${section.sectionName}`;
   return (
     <div className="flex flex-wrap gap-2">
       <Link
@@ -50,7 +67,9 @@ export function FacultyDashboard() {
   const { notice } = useSearch({ strict: false });
   const me = useMe();
   const profile = useProfile(me.isSuccess);
-  const dashboard = useDashboard();
+  const [termId, setTermId] = useState<string>();
+  const terms = useTermOptions();
+  const dashboard = useDashboard(termId);
   const data = dashboard.isError ? undefined : dashboard.data;
   const name = profile.data?.full_name?.trim() || profile.data?.display_name?.trim();
   const deadlines =
@@ -139,8 +158,28 @@ export function FacultyDashboard() {
                   </Link>
                 }
               >
+                {!!terms.data?.length && (
+                  <div className="mb-4">
+                    <label htmlFor="faculty-term" className="mb-1 block text-sm font-semibold">
+                      Term
+                    </label>
+                    <select
+                      id="faculty-term"
+                      className="border-brand-border/40 min-h-11 w-full max-w-xs rounded-lg border bg-white px-3 text-sm"
+                      value={termId ?? terms.data.find((t) => t.current)?.id ?? terms.data[0]!.id}
+                      onChange={(event) => setTermId(event.target.value)}
+                    >
+                      {terms.data.map((term) => (
+                        <option key={term.id} value={term.id}>
+                          {term.label}
+                          {term.current ? " (current)" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 {!data.sections.length ? (
-                  <DashboardEmpty>No sections are assigned to you yet.</DashboardEmpty>
+                  <DashboardEmpty>No sections are assigned to you for this term.</DashboardEmpty>
                 ) : (
                   <>
                     <div className="border-brand-border/25 hidden overflow-x-auto rounded-xl border bg-white shadow-sm md:block">
@@ -150,11 +189,13 @@ export function FacultyDashboard() {
                         </caption>
                         <thead className="bg-brand-maroon text-xs text-white uppercase">
                           <tr>
-                            {["Course", "Section", "Grades", "Actions"].map((label) => (
-                              <th key={label} scope="col" className="px-4 py-4 font-semibold">
-                                {label}
-                              </th>
-                            ))}
+                            {["Course", "Section", "Schedule", "Enrolled", "Grades", "Actions"].map(
+                              (label) => (
+                                <th key={label} scope="col" className="px-4 py-4 font-semibold">
+                                  {label}
+                                </th>
+                              ),
+                            )}
                           </tr>
                         </thead>
                         <tbody className="divide-brand-border/25 divide-y">
@@ -162,15 +203,17 @@ export function FacultyDashboard() {
                             <tr key={section.id}>
                               <th scope="row" className="px-4 py-5">
                                 <span className="text-brand-maroon block font-semibold">
-                                  {section.courseCode ?? "Course details unavailable"}
+                                  {section.courseCode}
                                 </span>
-                                {section.courseTitle && (
-                                  <span className="mt-1 block text-xs font-normal">
-                                    {section.courseTitle}
-                                  </span>
-                                )}
+                                <span className="mt-1 block text-xs font-normal">
+                                  {section.courseTitle}
+                                </span>
                               </th>
                               <td className="px-4 py-5">{section.sectionName}</td>
+                              <td className="px-4 py-5">
+                                <Schedule section={section} />
+                              </td>
+                              <td className="px-4 py-5">{enrolled(section)}</td>
                               <td className="px-4 py-5">{gradeStatus(section)}</td>
                               <td className="px-4 py-5">
                                 <SectionLinks section={section} />
@@ -186,15 +229,15 @@ export function FacultyDashboard() {
                           key={section.id}
                           className="border-brand-border/25 rounded-xl border bg-white p-5 shadow-sm"
                         >
-                          <h3 className="text-brand-maroon font-bold">
-                            {section.courseCode ?? section.sectionName}
-                          </h3>
-                          {section.courseTitle && (
-                            <p className="mt-1 text-sm">{section.courseTitle}</p>
-                          )}
+                          <h3 className="text-brand-maroon font-bold">{section.courseCode}</h3>
+                          <p className="mt-1 text-sm">{section.courseTitle}</p>
                           <p className="text-brand-muted mt-2 text-sm">
-                            {section.sectionName} · Grades: {gradeStatus(section)}
+                            {section.sectionName} · Enrolled: {enrolled(section)} · Grades:{" "}
+                            {gradeStatus(section)}
                           </p>
+                          <div className="mt-2 text-sm">
+                            <Schedule section={section} />
+                          </div>
                           <div className="mt-4">
                             <SectionLinks section={section} />
                           </div>
@@ -226,8 +269,7 @@ export function FacultyDashboard() {
                             params={{ sectionId: section.id }}
                             className="text-brand-maroon inline-flex min-h-11 items-center font-semibold underline"
                           >
-                            {section.courseCode ? `${section.courseCode} · ` : ""}
-                            {section.sectionName}
+                            {section.courseCode} · {section.sectionName}
                           </Link>
                           <p className="text-brand-muted mt-1 text-sm">
                             <time dateTime={section.deadline!}>{gradeDate(section.deadline)}</time>

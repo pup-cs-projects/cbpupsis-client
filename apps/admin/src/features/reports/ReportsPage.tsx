@@ -5,6 +5,8 @@ import { DashboardLayout } from "../dashboard/DashboardLayout";
 import { useMe } from "../sign-in/useAdminAuth";
 import { AcademicReportsTab } from "./AcademicReportsTab";
 import type { AcademicReportsSource } from "./academicDataSource";
+import { FinancialReportsTab } from "./FinancialReportsTab";
+import type { FinancialReportsSource } from "./financialDataSource";
 import { reportTabNamed, reportTabsFor, type ReportTabId } from "./access";
 import { reportsDataSource, type ReportsDataSource } from "./dataSource";
 import { EnrollmentReportsTab } from "./EnrollmentReportsTab";
@@ -18,9 +20,11 @@ import { button, card, NOT_AVAILABLE } from "./reportUi";
 export function ReportsPage({
   dataSource = reportsDataSource,
   academicSource,
+  financialSource,
 }: {
   dataSource?: ReportsDataSource;
   academicSource?: AcademicReportsSource;
+  financialSource?: FinancialReportsSource;
 }) {
   const me = useMe();
   const position = me.data?.position;
@@ -155,6 +159,14 @@ export function ReportsPage({
                     owner={me.data.id}
                     position={position}
                     onForbidden={() => forbid("academic")}
+                  />
+                )}
+                {active.id === "financial" && (
+                  <FinancialReportsTab
+                    dataSource={financialSource}
+                    owner={me.data.id}
+                    position={position}
+                    onForbidden={() => forbid("financial")}
                   />
                 )}
               </div>

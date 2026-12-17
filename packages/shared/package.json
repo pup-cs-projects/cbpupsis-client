@@ -19,6 +19,7 @@
     "./fees": "./src/fees/index.ts",
     "./reports": "./src/reports/index.ts",
     "./standing": "./src/standing/index.ts",
+    "./calendar": "./src/calendar/academicCalendar.ts",
     "./forms/grade-appeals": "./src/forms/gradeAppeals.ts",
     "./forms/petitions": "./src/forms/petitions.ts",
     "./forms/shift-requests": "./src/forms/shiftRequests.ts",
