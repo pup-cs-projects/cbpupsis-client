@@ -5,6 +5,7 @@ export {
   type DashboardAnnouncement,
   type DashboardEmptyStates,
   type DashboardEvent,
+  type DashboardHold,
   type DashboardStudent,
   type DashboardTerm,
   type StudentDashboard,
@@ -16,3 +17,9 @@ export {
   type FacultyDashboardSection,
   type FacultyDashboardNotification,
 } from "./faculty";
+export {
+  createNotificationsApi,
+  parsePortalNotification,
+  type NotificationsApi,
+  type PortalNotification,
+} from "./notifications";
