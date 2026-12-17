@@ -1,6 +1,8 @@
 import { SignOutButton } from "@cbpupsis/account";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+
+import { AlertBanner } from "../features/monitoring/AlertBanner";
 import "@cbpupsis/account/styles.css";
 
 const navLink =
@@ -25,12 +27,18 @@ export function SuperadminShell({ children }: { children: ReactNode }) {
             </Link>
           </li>
           <li>
+            <Link to="/monitoring" className={navLink}>
+              Monitoring
+            </Link>
+          </li>
+          <li>
             <Link to="/backups" className={navLink}>
               Backups
             </Link>
           </li>
         </ul>
       </nav>
+      <AlertBanner />
       <main id="dashboard-main" tabIndex={-1} className="min-w-0 px-4 pb-10 sm:px-6">
         {children}
       </main>
