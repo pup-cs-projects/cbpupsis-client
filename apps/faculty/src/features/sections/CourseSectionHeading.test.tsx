@@ -29,7 +29,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-it.each(["/sections", "/grades"])(
+it.each(["/grades"])(
   "%s shows the real course code/title and keeps the section visible",
   async (path) => {
     const view = renderFaculty(path, routes);
@@ -48,22 +48,19 @@ it.each(["/sections", "/grades"])(
     ).not.toHaveProperty("rows");
   },
 );
-it("keeps the roster available when course lookup fails and retries only that course", async () => {
-  const view = renderFaculty("/sections", {
+it("keeps the page usable when course lookup fails and retries only that course", async () => {
+  const view = renderFaculty("/grades", {
     ...routes,
     "GET /faculty/sections/section-1/grades": [{ status: 503 }, { status: 200, body: sheet }],
   });
   await screen.findByText("Course information could not be loaded.");
-  expect(screen.getByRole("link", { name: "Open roster for BSCS 2-1" })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Retry course information" }));
   await screen.findByRole("heading", { name: "COMP 001 · Introduction to Computing" });
   expect(view.called("GET /faculty/sections")).toHaveLength(1);
   expect(view.called("GET /faculty/sections/section-1/grades")).toHaveLength(2);
 });
-it("reuses course labels when navigating from Assigned sections to Grades", async () => {
+it("AC-FAC-006.1: Assigned sections reads the course from the list without opening a grade sheet", async () => {
   const view = renderFaculty("/sections", routes);
   await screen.findByRole("heading", { name: "COMP 001 · Introduction to Computing" });
-  await view.router.navigate({ to: "/grades" });
-  await screen.findByRole("heading", { name: "COMP 001 · Introduction to Computing" });
-  expect(view.called("GET /faculty/sections/section-1/grades")).toHaveLength(1);
+  expect(view.called("GET /faculty/sections/section-1/grades")).toHaveLength(0);
 });

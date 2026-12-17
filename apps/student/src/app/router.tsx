@@ -7,6 +7,7 @@ import { HomePage } from "../features/dashboard/HomePage";
 import { AddDropPage } from "../features/enrollment/AddDropPage";
 import { CertificatePage } from "../features/enrollment/CertificatePage";
 import { EnrollmentPage } from "../features/enrollment/EnrollmentPage";
+import { CalendarPage } from "../features/calendar/CalendarPage";
 import { EvaluationsPage } from "../features/evaluations/EvaluationsPage";
 import { GradesPage } from "../features/grades/GradesPage";
 import { ProfilePage } from "../features/profile/ProfilePage";
@@ -100,6 +101,14 @@ export function createAppRouter(history?: RouterHistory) {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
         },
         component: GradesPage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/calendar",
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: CalendarPage,
       }),
       createRoute({
         getParentRoute: () => rootRoute,

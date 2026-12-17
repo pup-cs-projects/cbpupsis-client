@@ -13,7 +13,12 @@ type Reply =
  * Unrouted calls fail the test loudly instead of hanging.
  */
 export function mockApi(routes: Record<string, Reply | Reply[]>) {
-  const calls: { route: string; body: unknown; authorization: string | null }[] = [];
+  const calls: {
+    route: string;
+    search: string;
+    body: unknown;
+    authorization: string | null;
+  }[] = [];
   const used = new Map<string, number>();
 
   vi.stubGlobal(
@@ -23,6 +28,7 @@ export function mockApi(routes: Record<string, Reply | Reply[]>) {
       const route = `${init.method ?? "GET"} ${path}`;
       calls.push({
         route,
+        search: new URL(input).search,
         body: init.body ? JSON.parse(String(init.body)) : undefined,
         authorization: new Headers(init.headers).get("Authorization"),
       });
