@@ -28,7 +28,20 @@ export function renderFaculty(path: string, routes: Parameters<typeof mockApi>[0
     router,
   };
 }
+/** One row of GET /faculty/sections (US-FAC-006). */
 export const sectionWire = {
+  id: "section-1",
+  courseCode: "COMP 001",
+  courseTitle: "Introduction to Computing",
+  sectionName: "BSCS 2-1",
+  termId: "term-1",
+  meetings: [{ day: 0, start: "07:30:00", end: "09:00:00", room: "Room 301" }],
+  capacity: 40,
+  enrolledCount: 32,
+  status: "open",
+};
+/** The roster response still names the section with the deprecated section_name. */
+export const rosterSectionWire = {
   id: "section-1",
   section_name: "BSCS 2-1",
   capacity: 40,
@@ -43,4 +56,10 @@ export const studentWire = {
   gradeStatus: "PENDING",
   addDropStatus: "PENDING_ADD",
 };
-export const rosterWire = { ...sectionWire, roster: [studentWire], total: 1, limit: 20, offset: 0 };
+export const rosterWire = {
+  ...rosterSectionWire,
+  roster: [studentWire],
+  total: 1,
+  limit: 20,
+  offset: 0,
+};

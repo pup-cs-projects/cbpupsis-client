@@ -2,11 +2,13 @@ import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
 import * as p from "../api/parse";
 import { facultyGradesContract } from "../grades/facultyContract";
-import { createFacultySectionsApi, parsePage, type FacultySection } from "../sections/faculty";
+import {
+  createFacultySectionsApi,
+  parsePage,
+  type FacultyListedSection,
+} from "../sections/faculty";
 
-export interface FacultyDashboardSection extends FacultySection {
-  courseCode: string | null;
-  courseTitle: string | null;
+export interface FacultyDashboardSection extends FacultyListedSection {
   gradeState: "DRAFT" | "FINAL" | null;
   studentCount: number | null;
   deadline: string | null;
@@ -44,19 +46,23 @@ function notification(value: unknown): FacultyDashboardNotification {
 /** Compose only faculty-owned reads. No aggregate, calendar, or announcements route is assumed. */
 export function createFacultyDashboardApi(client: ApiClient) {
   const sectionsApi = createFacultySectionsApi(client);
-  async function sections(token: string, signal?: AbortSignal): Promise<FacultySection[]> {
-    const found = new Map<string, FacultySection>();
+  async function sections(
+    token: string,
+    termId: string | undefined,
+    signal?: AbortSignal,
+  ): Promise<FacultyListedSection[]> {
+    const found = new Map<string, FacultyListedSection>();
     let offset = 0;
     for (;;) {
       signal?.throwIfAborted();
-      const page = await sectionsApi.sections(token, offset, signal);
+      const page = await sectionsApi.sections(token, offset, signal, termId);
       if (page.offset !== offset || (!page.items.length && offset < page.total)) p.invalid();
       for (const section of page.items) found.set(section.id, section);
       offset += page.items.length;
       if (offset >= page.total) return [...found.values()];
     }
   }
-  async function grade(token: string, section: FacultySection, signal?: AbortSignal) {
+  async function grade(token: string, section: FacultyListedSection, signal?: AbortSignal) {
     const body = p.record(
       await client.request(`/faculty/sections/${encodeURIComponent(section.id)}/grades`, {
         method: "GET",
@@ -73,10 +79,15 @@ export function createFacultyDashboardApi(client: ApiClient) {
     };
   }
   return {
-    async overview(token: string, signal?: AbortSignal): Promise<FacultyDashboard> {
+    termOptions: sectionsApi.termOptions,
+    async overview(
+      token: string,
+      termId?: string,
+      signal?: AbortSignal,
+    ): Promise<FacultyDashboard> {
       signal?.throwIfAborted();
       const [assigned, notices] = await Promise.allSettled([
-        sections(token, signal),
+        sections(token, termId, signal),
         client
           .request("/notifications?limit=5&offset=0", { method: "GET", accessToken: token, signal })
           .then((body) => parsePage(body, notification).items),
@@ -112,8 +123,6 @@ export function createFacultyDashboardApi(client: ApiClient) {
               if (sheet.state === "DRAFT" && sheet.rows.length > 0) pending++;
               results[index] = {
                 ...section,
-                courseCode: sheet.section.courseCode || null,
-                courseTitle: sheet.section.courseTitle || null,
                 gradeState: sheet.state,
                 studentCount: sheet.rows.length,
                 deadline,
@@ -128,8 +137,6 @@ export function createFacultyDashboardApi(client: ApiClient) {
               failed = true;
               results[index] = {
                 ...section,
-                courseCode: null,
-                courseTitle: null,
                 gradeState: null,
                 studentCount: null,
                 deadline: null,
