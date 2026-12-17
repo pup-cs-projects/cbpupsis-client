@@ -9,7 +9,11 @@ import type { ReactNode } from "react";
 
 import { useMe } from "../sign-in/useAdminAuth";
 import { isReviewerRole } from "../enrollment-requests/reviewRules";
+import { isCatalogRole } from "../catalog/catalogUi";
+import { hasReportTab } from "../reports/access";
 import { canManageFees } from "../fee-structures/access";
+import { canReadEvaluationResults } from "../evaluation-results/access";
+import { canReadStandingAppeals } from "../standing-appeals/access";
 import { useProfile } from "./queries";
 
 /** Portal navigation and account wiring, separate from the dashboard page like student. */
@@ -41,7 +45,18 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           icon: <DashboardIcon name="mail" />,
           children: [
             { label: "Calendar" },
-            { label: "Courses" },
+            ...(isCatalogRole(me.data?.position)
+              ? [
+                  {
+                    label: "Courses",
+                    content: (
+                      <Link to="/catalog" className={settingsLink}>
+                        Courses
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
             ...(me.data?.position === "dean"
               ? [
                   {
@@ -69,6 +84,19 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                   },
                 ]
               : []),
+            // Chair, Dean, and Registrar read standing appeals; Finance never sees the link.
+            ...(canReadStandingAppeals(me.data?.position)
+              ? [
+                  {
+                    label: "Standing appeals",
+                    content: (
+                      <Link to="/standing-appeals" className={settingsLink}>
+                        Standing appeals
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
           ],
         },
         {
@@ -76,8 +104,39 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           icon: <DashboardIcon name="briefcase" />,
           children: [
             { label: "User Management" },
-            { label: "Enrollment" },
-            { label: "Financial" },
+            hasReportTab(me.data?.position, "enrollment")
+              ? {
+                  label: "Enrollment",
+                  content: (
+                    <Link to="/reports" className={settingsLink}>
+                      Enrollment
+                    </Link>
+                  ),
+                }
+              : { label: "Enrollment" },
+            // Chair and Dean only: Registrar and Finance never see the item (US-FORM-001).
+            ...(canReadEvaluationResults(me.data?.position)
+              ? [
+                  {
+                    label: "Evaluation results",
+                    content: (
+                      <Link to="/evaluation-results" className={settingsLink}>
+                        Evaluation results
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
+            hasReportTab(me.data?.position, "financial")
+              ? {
+                  label: "Financial",
+                  content: (
+                    <Link to="/reports" search={{ tab: "financial" }} className={settingsLink}>
+                      Financial
+                    </Link>
+                  ),
+                }
+              : { label: "Financial" },
             { label: "System Health" },
           ],
         },

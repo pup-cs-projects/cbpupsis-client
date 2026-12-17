@@ -24,6 +24,17 @@ it("AC-FAC-004.1: assigned sections show capacity, status and roster navigation"
     "/sections/section-1/roster",
   );
 });
+it("AC-FORM-001.5: each assigned section links to its evaluation results", async () => {
+  renderFaculty("/sections", {
+    "GET /faculty/sections": {
+      status: 200,
+      body: { items: [sectionWire], total: 1, limit: 20, offset: 0 },
+    },
+  });
+  expect(
+    await screen.findByRole("link", { name: "Evaluation results for BSCS 2-1" }),
+  ).toHaveAttribute("href", "/sections/section-1/evaluation-results");
+});
 it("AC-FAC-004.1: reuses course labels already loaded by the dashboard and names each section's links", async () => {
   const twin = { ...sectionWire, id: "section-2" };
   const view = renderFaculty("/sections", {

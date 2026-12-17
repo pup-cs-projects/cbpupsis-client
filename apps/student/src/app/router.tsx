@@ -7,12 +7,14 @@ import { HomePage } from "../features/dashboard/HomePage";
 import { AddDropPage } from "../features/enrollment/AddDropPage";
 import { CertificatePage } from "../features/enrollment/CertificatePage";
 import { EnrollmentPage } from "../features/enrollment/EnrollmentPage";
+import { EvaluationsPage } from "../features/evaluations/EvaluationsPage";
 import { GradesPage } from "../features/grades/GradesPage";
 import { ProfilePage } from "../features/profile/ProfilePage";
 import { GoogleCalendarCallbackPage } from "../features/schedule/GoogleCalendarCallbackPage";
 import { SchedulePage } from "../features/schedule/SchedulePage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { SignInPage } from "../features/sign-in/SignInPage";
+import { StandingPage } from "../features/standing/StandingPage";
 import { VerifyCertificatePage } from "../features/verify/VerifyCertificatePage";
 import { account } from "../lib/auth";
 
@@ -101,6 +103,14 @@ export function createAppRouter(history?: RouterHistory) {
       }),
       createRoute({
         getParentRoute: () => rootRoute,
+        path: "/standing",
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: StandingPage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
         path: "/enrollment/add-drop",
         beforeLoad: () => {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
@@ -122,6 +132,14 @@ export function createAppRouter(history?: RouterHistory) {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
         },
         component: CertificatePage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/evaluations",
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: EvaluationsPage,
       }),
       // Public: anyone checks a printed certificate by its token, signed in or not.
       createRoute({
