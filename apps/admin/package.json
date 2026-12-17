@@ -16,13 +16,13 @@
     "@cbpupsis/account": "*",
     "@cbpupsis/shared": "*",
     "@cbpupsis/ui": "*",
-    "@simplewebauthn/browser": "^14.0.0",
-    "@tanstack/react-query": "^5.102.8",
-    "@tanstack/react-router": "^1.170.36",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-router": "^1.171.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
-    "axe-core": "^4.14.0"
+    "axe-core": "^4.14.1"
   }
 }
