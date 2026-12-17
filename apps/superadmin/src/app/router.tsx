@@ -1,9 +1,10 @@
 import { createPortalRouter } from "@cbpupsis/account";
-import type { RouterHistory } from "@tanstack/react-router";
+import { createRoute, redirect, type RouterHistory } from "@tanstack/react-router";
 
+import { BackupsPage } from "../features/backups/BackupsPage";
 import { HomePage } from "../features/dashboard/HomePage";
 import { SignInPage } from "../features/sign-in/SignInPage";
-import { account } from "../lib/auth";
+import { account, session } from "../lib/auth";
 
 /** Tests pass a memory history; the app uses the browser's. */
 export function createAppRouter(history?: RouterHistory) {
@@ -11,6 +12,18 @@ export function createAppRouter(history?: RouterHistory) {
     config: account,
     signIn: SignInPage,
     dashboard: HomePage,
+    extraRoutes: (rootRoute) => [
+      // Backups live only in this portal: no admin app (Chair, Dean, Registrar, Finance) has
+      // the route or the nav item (AC-ADM-001.7).
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/backups",
+        beforeLoad: () => {
+          if (!session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: BackupsPage,
+      }),
+    ],
     history,
   });
 }
