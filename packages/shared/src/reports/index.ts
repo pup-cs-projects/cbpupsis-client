@@ -10,3 +10,15 @@ export {
   type EnrollmentReportFilters,
   type EnrollmentReportRow,
 } from "./admin";
+export {
+  parseCollectionsReport,
+  parseRevenueReport,
+  type CollectionFigures,
+  type CollectionProgramRow,
+  type CollectionsReport,
+  type CollectionsReportFilters,
+  type FinancialExportFormat,
+  type RevenueReport,
+  type RevenueReportFilters,
+  type RevenueRow,
+} from "./financial";
