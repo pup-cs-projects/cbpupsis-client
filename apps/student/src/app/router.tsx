@@ -9,6 +9,7 @@ import { CertificatePage } from "../features/enrollment/CertificatePage";
 import { EnrollmentPage } from "../features/enrollment/EnrollmentPage";
 import { EvaluationsPage } from "../features/evaluations/EvaluationsPage";
 import { RecordsRequestPage } from "../features/forms/RecordsRequestPage";
+import { ShiftRequestPage } from "../features/forms/ShiftRequestPage";
 import { GradesPage } from "../features/grades/GradesPage";
 import { ProfilePage } from "../features/profile/ProfilePage";
 import { GoogleCalendarCallbackPage } from "../features/schedule/GoogleCalendarCallbackPage";
@@ -109,6 +110,14 @@ export function createAppRouter(history?: RouterHistory) {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
         },
         component: StandingPage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/forms/shift",
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: ShiftRequestPage,
       }),
       createRoute({
         getParentRoute: () => rootRoute,
