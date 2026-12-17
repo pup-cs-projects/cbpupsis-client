@@ -4,6 +4,7 @@ import { createRoute, redirect, type RouterHistory } from "@tanstack/react-route
 import { BackupsPage } from "../features/backups/BackupsPage";
 import { HomePage } from "../features/dashboard/HomePage";
 import { SignInPage } from "../features/sign-in/SignInPage";
+import { UsersPage } from "../features/users/UsersPage";
 import { account, session } from "../lib/auth";
 
 /** Tests pass a memory history; the app uses the browser's. */
@@ -22,6 +23,15 @@ export function createAppRouter(history?: RouterHistory) {
           if (!session.isSignedIn()) throw redirect({ to: "/" });
         },
         component: BackupsPage,
+      }),
+      // Account management (US-ADM-002) is Superadmin only; the API refuses every other session.
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/users",
+        beforeLoad: () => {
+          if (!session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: UsersPage,
       }),
     ],
     history,

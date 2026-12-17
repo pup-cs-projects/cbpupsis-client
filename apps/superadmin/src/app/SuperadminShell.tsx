@@ -29,6 +29,11 @@ export function SuperadminShell({ children }: { children: ReactNode }) {
               Backups
             </Link>
           </li>
+          <li>
+            <Link to="/users" className={navLink}>
+              Users
+            </Link>
+          </li>
         </ul>
       </nav>
       <main id="dashboard-main" tabIndex={-1} className="min-w-0 px-4 pb-10 sm:px-6">
