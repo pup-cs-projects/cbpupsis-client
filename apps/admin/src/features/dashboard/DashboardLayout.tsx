@@ -13,6 +13,7 @@ import { isCatalogRole } from "../catalog/catalogUi";
 import { reportTabsFor } from "../reports/access";
 import { canManageFees } from "../fee-structures/access";
 import { canReadEvaluationResults } from "../evaluation-results/access";
+import { canReadCalendar } from "../academic-calendar/access";
 import { canReadStandingAppeals } from "../standing-appeals/access";
 import { useProfile } from "./queries";
 
@@ -44,7 +45,16 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           label: "Academics",
           icon: <DashboardIcon name="mail" />,
           children: [
-            { label: "Calendar" },
+            canReadCalendar(me.data?.position)
+              ? {
+                  label: "Calendar",
+                  content: (
+                    <Link to="/academic-calendar" className={settingsLink}>
+                      Calendar
+                    </Link>
+                  ),
+                }
+              : { label: "Calendar" },
             ...(isCatalogRole(me.data?.position)
               ? [
                   {
