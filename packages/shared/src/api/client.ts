@@ -141,6 +141,17 @@ function toApiError(response: Response, data: unknown): ApiError {
           closesAt: typeof envelope.closesAt === "string" ? envelope.closesAt : null,
         }
       : {}),
+    // A refused upload or field names it at the top level (grade appeals, US-FORM-002).
+    ...(typeof envelope.field === "string" ? { field: envelope.field } : {}),
+    ...(Array.isArray(envelope.acceptedFormats) &&
+    envelope.acceptedFormats.every((format) => typeof format === "string")
+      ? { acceptedFormats: envelope.acceptedFormats }
+      : {}),
+    ...(typeof envelope.maxBytes === "number" ? { maxBytes: envelope.maxBytes } : {}),
+    // 409 GRADE_APPEAL_ALREADY_OPEN names the open appeal.
+    ...(code === "GRADE_APPEAL_ALREADY_OPEN" && typeof envelope.appealId === "string"
+      ? { appealId: envelope.appealId }
+      : {}),
   };
   const reason =
     typeof envelope.reason === "string" && envelope.reason.trim()

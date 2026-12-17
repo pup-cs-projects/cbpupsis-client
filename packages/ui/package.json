@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/styles/theme.css",
-    "./corrections": "./src/corrections/index.tsx"
+    "./corrections": "./src/corrections/index.tsx",
+    "./grade-appeals": "./src/grade-appeals/index.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

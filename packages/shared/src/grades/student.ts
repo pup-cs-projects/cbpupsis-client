@@ -3,6 +3,11 @@ import * as parse from "../api/parse";
 
 export interface GradeCourse {
   enrollmentId: string;
+  /**
+   * The section this mark was posted in, when the transcript sends it (`section_id`). A grade
+   * appeal is filed against it (US-FORM-002); without it the grades page offers no appeal.
+   */
+  sectionId: string | null;
   code: string;
   title: string;
   units: number;
@@ -98,6 +103,7 @@ function parseCourse(value: unknown): GradeCourse {
   const c = parse.record(value);
   return {
     enrollmentId: parse.string(c.enrollment_id),
+    sectionId: parse.optionalString(c.section_id ?? c.sectionId),
     code: parse.string(c.code),
     title: parse.string(c.title),
     units: decimal(c.units),

@@ -6,6 +6,8 @@ export type GradeStatus = "Passed" | "Failed" | "Incomplete" | "Dropped" | "In P
 /** One course's mark in a term. */
 export interface GradeEntry {
   id: string;
+  /** The section the mark was posted in; null when the API did not say (no appeal offered). */
+  sectionId?: string | null;
   /** "COMP 016" */
   courseCode: string;
   /** "Web Development" */

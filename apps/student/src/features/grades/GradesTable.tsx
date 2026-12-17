@@ -1,4 +1,6 @@
-import type { GradeStatus, TermGrades } from "./gradesTypes";
+import { Link } from "@tanstack/react-router";
+
+import type { GradeEntry, GradeStatus, TermGrades } from "./gradesTypes";
 import { termLabel } from "./useGrades";
 
 const th = "px-4 py-3 text-left text-sm font-semibold whitespace-nowrap";
@@ -20,6 +22,25 @@ export function StatusPill({ status }: { status: GradeStatus }) {
     >
       {status}
     </span>
+  );
+}
+
+/** AC-FORM-002.1: a posted mark opens the grade appeal form with its course and mark filled in. */
+function AppealLink({ grade }: { grade: GradeEntry }) {
+  if (!grade.sectionId || !grade.finalGrade || !grade.datePosted) return null;
+  return (
+    <Link
+      to="/forms/grade-appeal"
+      search={{
+        sectionId: grade.sectionId,
+        course: `${grade.courseCode} ${grade.courseTitle}`,
+        mark: grade.finalGrade,
+      }}
+      aria-label={`Appeal this grade: ${grade.courseCode}`}
+      className="text-brand-crimson inline-flex min-h-11 items-center text-sm font-semibold whitespace-nowrap underline underline-offset-2"
+    >
+      Appeal this grade
+    </Link>
   );
 }
 
@@ -70,6 +91,7 @@ interface GradesTableProps {
 /** One term of the transcript: its grades, or why there are none. */
 export function GradesTable({ term, showTitle = false }: GradesTableProps) {
   const title = termLabel(term);
+  const appealable = term.grades.some((grade) => !!grade.sectionId && !!grade.finalGrade);
   const headingId = `term-${term.termId}-heading`;
 
   return (
@@ -131,6 +153,11 @@ export function GradesTable({ term, showTitle = false }: GradesTableProps) {
                   <th scope="col" className={th}>
                     Date Posted
                   </th>
+                  {appealable && (
+                    <th scope="col" className={th}>
+                      Appeal
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-brand-border/20 divide-y">
@@ -162,6 +189,11 @@ export function GradesTable({ term, showTitle = false }: GradesTableProps) {
                     <td className={`${td} text-brand-ink whitespace-nowrap tabular-nums`}>
                       {grade.datePosted ?? <span className="text-brand-muted">Not posted</span>}
                     </td>
+                    {appealable && (
+                      <td className={td}>
+                        <AppealLink grade={grade} />
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
