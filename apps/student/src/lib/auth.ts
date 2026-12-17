@@ -14,6 +14,7 @@ import { createStudentGradesApi } from "@cbpupsis/shared/grades";
 import { createStudentProfileApi } from "@cbpupsis/shared/profile";
 import { createStudentScheduleApi } from "@cbpupsis/shared/schedule";
 import { createStudentStandingApi } from "@cbpupsis/shared/standing";
+import { createStudentShiftRequestsApi } from "@cbpupsis/shared/forms/shift-requests";
 
 import { readStudentApiConfig } from "./apiConfig";
 
@@ -48,6 +49,9 @@ export const scheduleApi = createStudentScheduleApi(apiClient);
 
 /** The student's academic standing and their standing appeals (US-ACAD-001). */
 export const standingApi = createStudentStandingApi(apiClient);
+
+/** The student's requests to shift to a program in another college (US-FORM-004). */
+export const shiftRequestsApi = createStudentShiftRequestsApi(apiClient);
 
 /** The student's add and drop requests and the sections they may add (US-ENRL-004). */
 export const addDropApi = createStudentAddDropApi(apiClient);
