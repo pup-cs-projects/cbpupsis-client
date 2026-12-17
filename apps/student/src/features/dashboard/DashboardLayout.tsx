@@ -1,5 +1,5 @@
-import { SignOutButton } from "@cbpupsis/account";
-import { HelpSupportButton, NotificationsMenu } from "@cbpupsis/ui";
+import { routerLegalLink, SignOutButton } from "@cbpupsis/account";
+import { HelpSupportButton, LegalLinks, NotificationsMenu } from "@cbpupsis/ui";
 import { Link, useLocation, useNavigate, type LinkProps } from "@tanstack/react-router";
 import { ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -395,6 +395,9 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           className="bg-brand-paper flex-1 overflow-y-auto focus-visible:outline-none! print:overflow-visible print:bg-white"
         >
           {children}
+          <footer className="text-brand-footer-text border-brand-border/30 border-t px-4 py-2 text-xs font-semibold md:px-8 print:hidden">
+            <LegalLinks renderLink={routerLegalLink} />
+          </footer>
         </main>
       </div>
     </div>
