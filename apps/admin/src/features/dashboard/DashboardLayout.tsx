@@ -13,6 +13,7 @@ import { isCatalogRole } from "../catalog/catalogUi";
 import { reportTabsFor } from "../reports/access";
 import { canManageFees } from "../fee-structures/access";
 import { canReadEvaluationResults } from "../evaluation-results/access";
+import { canReadGradeAppeals } from "../grade-appeals/access";
 import { canReadStandingAppeals } from "../standing-appeals/access";
 import { useProfile } from "./queries";
 
@@ -92,6 +93,19 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                     content: (
                       <Link to="/standing-appeals" className={settingsLink}>
                         Standing appeals
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
+            // Chair, Dean, and Registrar read escalated grade appeals (ReadGradeAppeal).
+            ...(canReadGradeAppeals(me.data?.position)
+              ? [
+                  {
+                    label: "Grade appeals",
+                    content: (
+                      <Link to="/grade-appeals" className={settingsLink}>
+                        Grade appeals
                       </Link>
                     ),
                   },
