@@ -5,9 +5,11 @@ import "@testing-library/jest-dom/vitest";
 import { changePasswordSuite } from "./changePasswordSuite";
 import { forgotPasswordSuite } from "./forgotPasswordSuite";
 import { idleWarningSuite } from "./idleWarningSuite";
+import { legalSuite } from "./legalSuite";
 import type { PortalFixtures } from "./portal";
 import { resetPasswordSuite } from "./resetPasswordSuite";
 
+export { legalSuite };
 export { mockApi } from "./mockApi";
 export type { PortalFixtures } from "./portal";
 

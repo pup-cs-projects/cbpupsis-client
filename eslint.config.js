@@ -3,6 +3,7 @@
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
 import jsxA11y from "eslint-plugin-jsx-a11y";
+import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import { defineConfig, globalIgnores } from "eslint/config";
@@ -32,7 +33,19 @@ export default defineConfig([
       ecmaVersion: 2022,
       globals: globals.browser,
     },
-    rules,
+    plugins: { react },
+    settings: { react: { version: "detect" } },
+    rules: {
+      ...rules,
+      // A new tab opened without rel="noopener noreferrer" can redirect this page and is sent
+      // the portal's address (FR-008).
+      "react/jsx-no-target-blank": [
+        "error",
+        { allowReferrer: false, enforceDynamicLinks: "always" },
+      ],
+      // Raw HTML is how script gets in. There is none, and it stays that way (FR-008).
+      "react/no-danger": "error",
+    },
   },
   {
     // The same rules minus React: nothing in shared may import a framework, so every app can

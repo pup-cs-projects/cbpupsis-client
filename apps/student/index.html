@@ -7,8 +7,21 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#800000" />
-    <meta name="description" content="Secure sign in to the CBPUPSIS Student Portal." />
+    <!-- Only sign-in, /privacy, and /terms are listed; signed-in pages switch this to noindex. -->
+    <meta name="robots" content="index, follow" />
+    <meta
+      name="description"
+      content="Secure sign in to the CBPUPSIS Student Portal of the Polytechnic University of the Philippines: enrollment, schedule, grades, and fees."
+    />
     <title>Student Portal | CBPUPSIS</title>
+    <!-- The canonical link and the absolute og:url and og:image come from VITE_PUBLIC_SITE_URL at build time. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CBPUPSIS" />
+    <meta property="og:title" content="Student Portal | CBPUPSIS" />
+    <meta
+      property="og:description"
+      content="Secure sign in to the CBPUPSIS Student Portal of the Polytechnic University of the Philippines: enrollment, schedule, grades, and fees."
+    />
   </head>
   <body>
     <div id="root"></div>

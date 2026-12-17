@@ -201,6 +201,58 @@ describe("createSession", () => {
   });
 });
 
+describe("tab storage on sign-out (FR-008)", () => {
+  /** The tab's sessionStorage, as a test sees it (vitest runs these in node, which has none). */
+  function stubSessionStorage() {
+    const values = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", {
+      setItem: (key: string, value: string) => values.set(key, value),
+      getItem: (key: string) => values.get(key) ?? null,
+      clear: () => values.clear(),
+    });
+    return values;
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("clears sessionStorage, such as the pending payment id, when the person signs out", async () => {
+    const values = stubSessionStorage();
+    const { session } = setup();
+    session.signIn(first);
+    values.set("cbpupsis-pending-payment", "pay-1");
+
+    await session.signOut();
+
+    expect(values.size).toBe(0);
+  });
+
+  it("clears sessionStorage when the session times out for being idle", async () => {
+    const values = stubSessionStorage();
+    const { session } = setup();
+    session.signIn(first);
+    values.set("cbpupsis-pending-payment", "pay-1");
+
+    await session.timeOut();
+
+    expect(values.size).toBe(0);
+  });
+
+  it("still signs out when the browser blocks storage", async () => {
+    vi.stubGlobal("sessionStorage", {
+      clear: () => {
+        throw new Error("SecurityError");
+      },
+    });
+    const { session, events } = setup();
+    session.signIn(first);
+
+    await session.signOut();
+
+    expect(session.isSignedIn()).toBe(false);
+    expect(events).toEqual(["signed-in", "signed-out"]);
+  });
+});
+
 describe("lastActivity", () => {
   afterEach(() => vi.useRealTimers());
 

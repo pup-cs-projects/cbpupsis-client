@@ -1,4 +1,5 @@
-import { SignOutButton } from "@cbpupsis/account";
+import { routerLegalLink, SignOutButton } from "@cbpupsis/account";
+import { LegalLinks } from "@cbpupsis/ui";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -42,6 +43,9 @@ export function SuperadminShell({ children }: { children: ReactNode }) {
       <main id="dashboard-main" tabIndex={-1} className="min-w-0 px-4 pb-10 sm:px-6">
         {children}
       </main>
+      <footer className="text-brand-footer-text border-brand-border/30 border-t px-4 py-2 text-xs font-semibold sm:px-6">
+        <LegalLinks renderLink={routerLegalLink} />
+      </footer>
     </div>
   );
 }
