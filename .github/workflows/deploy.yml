@@ -111,7 +111,7 @@ jobs:
           HUSKY: "0"
         run: npm ci
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ needs.target.outputs.role }}
           aws-region: ${{ env.AWS_REGION }}
