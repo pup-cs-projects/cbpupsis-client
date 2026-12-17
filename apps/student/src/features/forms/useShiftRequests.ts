@@ -1,0 +1,35 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import type { NewShiftRequest } from "@cbpupsis/shared/forms/shift-requests";
+
+import { session, shiftRequestsApi as api } from "../../lib/auth";
+
+/** The shift request calls, through the portal's session. */
+export const shiftRequestsDataSource = {
+  list: (signal?: AbortSignal) => session.authorized((token) => api.list(token, signal)),
+  file: (input: NewShiftRequest) => session.authorized((token) => api.file(token, input)),
+};
+
+export const shiftRequestKeys = {
+  all: ["shift-requests"] as const,
+  list: () => [...shiftRequestKeys.all, "list"] as const,
+};
+
+// Each call goes through shiftRequestsDataSource's property at call time, so a test can stand in.
+
+/** GET /student/shift-requests: the student's own requests. */
+export function useShiftRequests() {
+  return useQuery({
+    queryKey: shiftRequestKeys.list(),
+    queryFn: ({ signal }) => shiftRequestsDataSource.list(signal),
+  });
+}
+
+/** POST /student/shift-requests, then the list reloads to show the new request's state. */
+export function useFileShiftRequest() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: NewShiftRequest) => shiftRequestsDataSource.file(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: shiftRequestKeys.list() }),
+  });
+}
