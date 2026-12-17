@@ -15,6 +15,7 @@ import { hasReportTab } from "../reports/access";
 import { canManageFees } from "../fee-structures/access";
 import { canReadEvaluationResults } from "../evaluation-results/access";
 import { canReadGradeAppeals } from "../grade-appeals/access";
+import { canReadCalendar } from "../academic-calendar/access";
 import { canReadStandingAppeals } from "../standing-appeals/access";
 import { canReadShiftRequests } from "../shift-requests/access";
 import { useProfile } from "./queries";
@@ -47,7 +48,16 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           label: "Academics",
           icon: <DashboardIcon name="mail" />,
           children: [
-            { label: "Calendar" },
+            canReadCalendar(me.data?.position)
+              ? {
+                  label: "Calendar",
+                  content: (
+                    <Link to="/academic-calendar" className={settingsLink}>
+                      Calendar
+                    </Link>
+                  ),
+                }
+              : { label: "Calendar" },
             // Chair, Dean, and Registrar hold ReadRecordsRequest; Finance never sees the link.
             ...(canReadRecordsRequests(me.data?.position)
               ? [
@@ -181,7 +191,16 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                   },
                 ]
               : []),
-            { label: "Financial" },
+            hasReportTab(me.data?.position, "financial")
+              ? {
+                  label: "Financial",
+                  content: (
+                    <Link to="/reports" search={{ tab: "financial" }} className={settingsLink}>
+                      Financial
+                    </Link>
+                  ),
+                }
+              : { label: "Financial" },
             { label: "System Health" },
           ],
         },

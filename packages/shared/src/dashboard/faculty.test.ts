@@ -3,7 +3,17 @@ import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
 import { createFacultyDashboardApi } from "./faculty";
 
-const section = (id: string) => ({ id, section_name: `BSCS ${id}`, capacity: 40, status: "open" });
+const section = (id: string) => ({
+  id,
+  courseCode: "COMP 001",
+  courseTitle: "Computing",
+  sectionName: `BSCS ${id}`,
+  termId: "t1",
+  meetings: [],
+  capacity: 40,
+  enrolledCount: 3,
+  status: "open",
+});
 const page = (items: unknown[], offset = 0, total = items.length) => ({
   items,
   total,
@@ -173,8 +183,8 @@ it("does not start any reads after the caller cancels", async () => {
   const http = client();
   const controller = new AbortController();
   controller.abort();
-  await expect(createFacultyDashboardApi(http).overview("access", controller.signal)).rejects.toBe(
-    controller.signal.reason,
-  );
+  await expect(
+    createFacultyDashboardApi(http).overview("access", undefined, controller.signal),
+  ).rejects.toBe(controller.signal.reason);
   expect(http.request).not.toHaveBeenCalled();
 });

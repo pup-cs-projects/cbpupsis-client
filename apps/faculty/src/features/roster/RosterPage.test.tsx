@@ -5,7 +5,7 @@ import axe from "axe-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { facultySectionsApi, session } from "../../lib/auth";
 import { installGradingDialogDom } from "../../test/renderGrading";
-import { renderFaculty, rosterWire, sectionWire } from "../../test/renderFaculty";
+import { renderFaculty, rosterSectionWire, rosterWire } from "../../test/renderFaculty";
 
 let restore: () => void;
 beforeEach(() => {
@@ -37,8 +37,8 @@ it("AC-FAC-004.2/.3: filters reset paging, announce counts and can be cleared", 
   await screen.findByText("Showing 1 to 1 of 21 students");
   const user = userEvent.setup();
   api.mockResolvedValueOnce({
-    ...sectionWire,
-    sectionName: sectionWire.section_name,
+    ...rosterSectionWire,
+    sectionName: rosterSectionWire.section_name,
     roster: [],
     total: 21,
     limit: 20,
