@@ -1,3 +1,4 @@
+import { SignInAgreement } from "@cbpupsis/account";
 import type { AdminCredentials } from "@cbpupsis/shared/auth";
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
@@ -99,6 +100,7 @@ export function SignInForm({
         <button type="submit" className={busy ? "primary-button is-busy" : "primary-button"}>
           {busy ? "Signing in…" : "Sign in to Portal"}
         </button>
+        <SignInAgreement />
       </fieldset>
     </form>
   );

@@ -1,4 +1,4 @@
-import { SignOutButton } from "@cbpupsis/account";
+import { routerLegalLink, SignOutButton } from "@cbpupsis/account";
 import {
   DashboardIcon,
   DashboardProfileCard,
@@ -31,6 +31,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <PortalDashboardLayout
       portal="Admin"
+      legalLink={routerLegalLink}
       homeLink={(className, children) => (
         <Link to="/dashboard" className={className}>
           {children}

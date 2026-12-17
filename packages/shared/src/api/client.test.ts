@@ -125,6 +125,14 @@ describe("createApiClient", () => {
     });
   });
 
+  it("keeps the field a refusal names at the top of the envelope", async () => {
+    respond(409, { code: "USER_ALREADY_EXISTS", detail: "Taken.", field: "institutional_id" });
+
+    const error = await rejection(client.request("/admin/users"));
+
+    expect(error.details).toMatchObject({ field: "institutional_id" });
+  });
+
   it("AC-FORM-002.4: keeps a refused upload's field, formats, and size limit", async () => {
     respond(413, {
       code: "FILE_TOO_LARGE",

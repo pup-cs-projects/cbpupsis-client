@@ -11,6 +11,7 @@ import {
 
 import type { AccountConfig } from "./context";
 import { AppFrame } from "./layout/AppFrame";
+import { PrivacyRoute, TermsRoute } from "./legal/LegalRoutes";
 import { ChangePasswordPage } from "./password/ChangePasswordPage";
 import { ForgotPasswordPage } from "./password/ForgotPasswordPage";
 import { ResetPasswordPage } from "./password/ResetPasswordPage";
@@ -59,8 +60,8 @@ export interface PortalRouterOptions {
 }
 
 /**
- * Every portal's routes: its own sign-in and dashboard, and the shared account flows. Forgot
- * and reset are public (reached from sign-in and from the mailed link); the password change
+ * Every portal's routes: its own sign-in and dashboard, and the shared account flows. Forgot,
+ * reset, and the legal pages (/privacy, /terms) are public (reached from sign-in and from the mailed link); the password change
  * and the dashboard need the signed-in session.
  */
 export function createPortalRouter({
@@ -116,6 +117,19 @@ export function createPortalRouter({
     },
   });
 
+  // Public in every portal, signed in or not (FR-008, RA 10173).
+  const privacyRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/privacy",
+    component: PrivacyRoute,
+  });
+
+  const termsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/terms",
+    component: TermsRoute,
+  });
+
   const changePasswordRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/change-password",
@@ -140,6 +154,8 @@ export function createPortalRouter({
     signInRoute,
     forgotPasswordRoute,
     resetPasswordRoute,
+    privacyRoute,
+    termsRoute,
     changePasswordRoute,
     dashboardRoute,
     ...(statusPages

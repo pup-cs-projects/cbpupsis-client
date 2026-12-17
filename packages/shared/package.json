@@ -16,6 +16,7 @@
     "./enrollment": "./src/enrollment/index.ts",
     "./catalog": "./src/catalog/admin.ts",
     "./backups": "./src/backups/superadmin.ts",
+    "./users": "./src/users/admin.ts",
     "./fees": "./src/fees/index.ts",
     "./reports": "./src/reports/index.ts",
     "./standing": "./src/standing/index.ts",
@@ -29,7 +30,8 @@
     "./evaluations/student": "./src/evaluations/student.ts",
     "./evaluations/results": "./src/evaluations/results.ts",
     "./grades/correction-contract": "./src/grades/correctionContract.ts",
-    "./forms/records-requests": "./src/forms/recordsRequests.ts"
+    "./forms/records-requests": "./src/forms/recordsRequests.ts",
+    "./monitoring": "./src/monitoring/superadmin.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
