@@ -25,7 +25,8 @@
     "./sections/faculty": "./src/sections/faculty.ts",
     "./evaluations/student": "./src/evaluations/student.ts",
     "./evaluations/results": "./src/evaluations/results.ts",
-    "./grades/correction-contract": "./src/grades/correctionContract.ts"
+    "./grades/correction-contract": "./src/grades/correctionContract.ts",
+    "./forms/records-requests": "./src/forms/recordsRequests.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 
 import { useMe } from "../sign-in/useAdminAuth";
 import { isReviewerRole } from "../enrollment-requests/reviewRules";
+import { canReadRecordsRequests } from "../records-requests/access";
 import { isCatalogRole } from "../catalog/catalogUi";
 import { hasReportTab } from "../reports/access";
 import { canManageFees } from "../fee-structures/access";
@@ -46,6 +47,19 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           icon: <DashboardIcon name="mail" />,
           children: [
             { label: "Calendar" },
+            // Chair, Dean, and Registrar hold ReadRecordsRequest; Finance never sees the link.
+            ...(canReadRecordsRequests(me.data?.position)
+              ? [
+                  {
+                    label: "Records requests",
+                    content: (
+                      <Link to="/records-requests" className={settingsLink}>
+                        Records requests
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
             ...(isCatalogRole(me.data?.position)
               ? [
                   {

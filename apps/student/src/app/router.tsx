@@ -8,6 +8,7 @@ import { AddDropPage } from "../features/enrollment/AddDropPage";
 import { CertificatePage } from "../features/enrollment/CertificatePage";
 import { EnrollmentPage } from "../features/enrollment/EnrollmentPage";
 import { EvaluationsPage } from "../features/evaluations/EvaluationsPage";
+import { RecordsRequestPage } from "../features/forms/RecordsRequestPage";
 import { ShiftRequestPage } from "../features/forms/ShiftRequestPage";
 import { GradesPage } from "../features/grades/GradesPage";
 import { ProfilePage } from "../features/profile/ProfilePage";
@@ -149,6 +150,14 @@ export function createAppRouter(history?: RouterHistory) {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
         },
         component: EvaluationsPage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/forms/records",
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: RecordsRequestPage,
       }),
       // Public: anyone checks a printed certificate by its token, signed in or not.
       createRoute({

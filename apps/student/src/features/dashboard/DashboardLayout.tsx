@@ -110,6 +110,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: "Shift Program", to: "/forms/shift" },
       { label: "Add or Drop Courses", to: "/enrollment/add-drop" },
       { label: "Evaluations", to: "/evaluations" },
+      { label: "Request Records", to: "/forms/records" },
       { label: "Track Requests" },
     ],
   },
