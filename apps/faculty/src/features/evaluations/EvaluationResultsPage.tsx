@@ -53,10 +53,6 @@ export function EvaluationResultsPage({ sectionId }: { sectionId: string }) {
           </div>
         ) : !data ? (
           <p role="status">Loading evaluation results…</p>
-        ) : data.responseCount === 0 ? (
-          <p role="status" className={gradeCard}>
-            No students have evaluated this section yet.
-          </p>
         ) : (
           <EvaluationResultView result={data} />
         )}

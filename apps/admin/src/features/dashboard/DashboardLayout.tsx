@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import { useMe } from "../sign-in/useAdminAuth";
 import { isReviewerRole } from "../enrollment-requests/reviewRules";
 import { isCatalogRole } from "../catalog/catalogUi";
-import { reportTabsFor } from "../reports/access";
+import { hasReportTab } from "../reports/access";
 import { canManageFees } from "../fee-structures/access";
 import { canReadEvaluationResults } from "../evaluation-results/access";
 import { canReadStandingAppeals } from "../standing-appeals/access";
@@ -104,7 +104,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           icon: <DashboardIcon name="briefcase" />,
           children: [
             { label: "User Management" },
-            reportTabsFor(me.data?.position).length > 0
+            hasReportTab(me.data?.position, "enrollment")
               ? {
                   label: "Enrollment",
                   content: (
@@ -114,6 +114,18 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                   ),
                 }
               : { label: "Enrollment" },
+            ...(hasReportTab(me.data?.position, "academic")
+              ? [
+                  {
+                    label: "Academic",
+                    content: (
+                      <Link to="/reports" search={{ tab: "academic" }} className={settingsLink}>
+                        Academic
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
             // Chair and Dean only: Registrar and Finance never see the item (US-FORM-001).
             ...(canReadEvaluationResults(me.data?.position)
               ? [

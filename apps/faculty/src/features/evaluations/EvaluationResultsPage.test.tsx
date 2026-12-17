@@ -85,11 +85,11 @@ describe("faculty EvaluationResultsPage (US-FORM-001)", () => {
     expect(await screen.findByText("Loading evaluation results…")).toBeInTheDocument();
   });
 
-  it("AC-FORM-001.5: says so when no student has evaluated the section yet", async () => {
+  it("AC-FORM-001.8: no responses yet still says too few responses to show", async () => {
     open({ status: 200, body: { ...tooFew, responseCount: 0 } });
-    expect(
-      await screen.findByText("No students have evaluated this section yet."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Too few responses to show.")).toBeInTheDocument();
+    expect(screen.getByText(/So far: 0 responses/)).toBeInTheDocument();
+    expect(screen.queryByText(/average/)).not.toBeInTheDocument();
   });
 
   it("AC-FORM-001.5: shows an error with a Retry button that loads the results again", async () => {
