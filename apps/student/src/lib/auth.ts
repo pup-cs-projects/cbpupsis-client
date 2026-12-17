@@ -11,6 +11,7 @@ import {
 } from "@cbpupsis/shared/enrollment";
 import { createStudentEvaluationsApi } from "@cbpupsis/shared/evaluations/student";
 import { createStudentGradeAppealsApi } from "@cbpupsis/shared/forms/grade-appeals";
+import { createStudentPetitionsApi } from "@cbpupsis/shared/forms/petitions";
 import { createStudentGradesApi } from "@cbpupsis/shared/grades";
 import { createStudentProfileApi } from "@cbpupsis/shared/profile";
 import { createStudentScheduleApi } from "@cbpupsis/shared/schedule";
@@ -64,6 +65,9 @@ export const evaluationsApi = createStudentEvaluationsApi(apiClient);
 
 /** The student's grade appeals: file one with evidence, and follow it (US-FORM-002). */
 export const gradeAppealsApi = createStudentGradeAppealsApi(apiClient);
+
+/** Every request and petition the student filed, with its status (US-FORM-003). */
+export const petitionsApi = createStudentPetitionsApi(apiClient);
 
 /** This app's one session. Tokens stay in memory; a reload restores it from the refresh cookie. */
 export const session = createSession(authApi);

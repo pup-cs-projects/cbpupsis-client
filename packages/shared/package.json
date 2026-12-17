@@ -20,6 +20,7 @@
     "./reports": "./src/reports/index.ts",
     "./standing": "./src/standing/index.ts",
     "./forms/grade-appeals": "./src/forms/gradeAppeals.ts",
+    "./forms/petitions": "./src/forms/petitions.ts",
     "./grades/corrections": "./src/grades/corrections.ts",
     "./grades/correction-samples": "./src/grades/correctionSamples.ts",
     "./sections/faculty": "./src/sections/faculty.ts",

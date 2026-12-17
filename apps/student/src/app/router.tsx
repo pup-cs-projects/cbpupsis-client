@@ -11,6 +11,7 @@ import { EvaluationsPage } from "../features/evaluations/EvaluationsPage";
 import { GradeAppealPage } from "../features/forms/GradeAppealPage";
 import { parseGradeAppealSearch } from "../features/forms/useGradeAppeals";
 import { GradesPage } from "../features/grades/GradesPage";
+import { PetitionsPage } from "../features/petitions/PetitionsPage";
 import { ProfilePage } from "../features/profile/ProfilePage";
 import { GoogleCalendarCallbackPage } from "../features/schedule/GoogleCalendarCallbackPage";
 import { SchedulePage } from "../features/schedule/SchedulePage";
@@ -119,6 +120,14 @@ export function createAppRouter(history?: RouterHistory) {
           if (!account.session.isSignedIn()) throw redirect({ to: "/" });
         },
         component: GradeAppealPage,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/petitions",
+        beforeLoad: () => {
+          if (!account.session.isSignedIn()) throw redirect({ to: "/" });
+        },
+        component: PetitionsPage,
       }),
       createRoute({
         getParentRoute: () => rootRoute,
