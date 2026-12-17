@@ -14,6 +14,7 @@ import { reportTabsFor } from "../reports/access";
 import { canManageFees } from "../fee-structures/access";
 import { canReadEvaluationResults } from "../evaluation-results/access";
 import { canReadStandingAppeals } from "../standing-appeals/access";
+import { canReadShiftRequests } from "../shift-requests/access";
 import { useProfile } from "./queries";
 
 /** Portal navigation and account wiring, separate from the dashboard page like student. */
@@ -92,6 +93,19 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                     content: (
                       <Link to="/standing-appeals" className={settingsLink}>
                         Standing appeals
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
+            // Chair, Dean, and Registrar hold ReadShiftRequest; other roles never see the link.
+            ...(canReadShiftRequests(me.data?.position)
+              ? [
+                  {
+                    label: "Shift requests",
+                    content: (
+                      <Link to="/shift-requests" className={settingsLink}>
+                        Shift requests
                       </Link>
                     ),
                   },
