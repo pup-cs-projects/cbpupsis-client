@@ -62,6 +62,86 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+type Course = Record<string, unknown>;
+
+function course(code: string, sectionId: string, overrides: Course = {}): Course {
+  return {
+    course_id: `course-${code}`,
+    enrollment_id: `enrollment-${code}`,
+    section_id: sectionId,
+    code,
+    title: "Web Development",
+    units: "3.0",
+    final_grade: "3.00",
+    status: "Passed",
+    posted_at: "2025-01-10T02:00:00Z",
+    ...overrides,
+  };
+}
+
+/** My Grades with one term holding `courses`. */
+function gradesRoutes(courses: Course[]): Parameters<typeof mockApi>[0] {
+  return {
+    "GET /student/transcript": {
+      status: 200,
+      body: {
+        student: { student_number: "2024-00456-MN-0" },
+        terms: [
+          {
+            term: { id: "term-1", academic_year: "2024-2025", semester: "first" },
+            courses,
+            gwa: "3.00",
+            completed: true,
+          },
+        ],
+        cumulative_gwa: "3.00",
+        total_units_earned: "3.0",
+      },
+    },
+    "GET /student/grades": {
+      status: 200,
+      body: {
+        term: { id: "term-1", academic_year: "2024-2025", semester: "first" },
+        academic_standing: "Good Standing",
+      },
+    },
+  };
+}
+
+describe("My Grades: Initiate Grade Appeal (US-FORM-002)", () => {
+  it("with one posted grade, opens the form for that grade", async () => {
+    const user = openPage("/grades", gradesRoutes([course("COMP 016", SECTION_ID)]));
+    const link = await screen.findByRole("link", { name: "Initiate Grade Appeal: COMP 016" });
+    expect(link).toHaveAccessibleDescription(/moves to the Department Chair/);
+    expect(screen.queryByText(/appeal window/i)).not.toBeInTheDocument();
+    await user.click(link);
+    const form = await screen.findByRole("form", { name: "Grade appeal" });
+    expect(form).toHaveTextContent("COMP 016 Web Development");
+  });
+
+  it("with several posted grades, points to the table's Appeal this grade links", async () => {
+    openPage(
+      "/grades",
+      gradesRoutes([
+        course("COMP 016", SECTION_ID),
+        course("COMP 017", "60000000-0000-4000-8000-000000000002"),
+      ]),
+    );
+    const link = await screen.findByRole("link", {
+      name: "Initiate Grade Appeal: choose a grade in the table",
+    });
+    expect(link).toHaveAttribute("href", "#term-term-1-grades");
+    expect(document.getElementById("term-term-1-grades")).not.toBeNull();
+    expect(screen.getAllByRole("link", { name: /^Appeal this grade: / })).toHaveLength(2);
+  });
+
+  it("without a section on the grade, offers no appeal", async () => {
+    openPage("/grades", gradesRoutes([course("COMP 016", "", { section_id: null })]));
+    expect(await screen.findByText("No posted grades to appeal in this term.")).toBeVisible();
+    expect(screen.queryByRole("link", { name: /Grade Appeal|Appeal this grade/ })).toBeNull();
+  });
+});
+
 describe("GradeAppealPage (US-FORM-002)", () => {
   it("AC-FORM-002.1: a posted grade on My Grades opens the form with course and mark filled in", async () => {
     const user = openPage("/grades", {

@@ -8,6 +8,7 @@ import {
   rejectedStepLabel,
   SHIFT_STATE_LABELS,
   SHIFT_STATE_STEPS,
+  shiftTargetLabel,
   type ShiftRequest,
   type ShiftRequestState,
 } from "@cbpupsis/shared/forms/shift-requests";
@@ -15,7 +16,7 @@ import {
 import "@cbpupsis/account/styles.css";
 import { formatShortDate } from "../../lib/datetime";
 import { DashboardLayout } from "../dashboard/DashboardLayout";
-import { useFileShiftRequest, useShiftRequests } from "./useShiftRequests";
+import { useFileShiftRequest, useShiftRequests, useShiftTargetPrograms } from "./useShiftRequests";
 
 const CARD = "border-brand-border/25 min-w-0 rounded-2xl border bg-white p-5 shadow-sm sm:p-6";
 const BUTTON =
@@ -23,7 +24,6 @@ const BUTTON =
 const PRIMARY = `${BUTTON} bg-brand-crimson hover:bg-brand-crimson-dark text-white`;
 const INPUT =
   "border-brand-input-border text-brand-input-text w-full min-w-0 rounded-xl border bg-white px-3 py-2 text-base";
-const CODE_MAX = 20;
 const REASON_MAX = 2000;
 
 /** The anchor each request in "My shift requests" carries, so a refusal can point at it. */
@@ -66,9 +66,9 @@ export function ShiftRequestPage() {
             Shift to Another Program
           </h1>
           <p className="mt-1 max-w-3xl text-sm leading-relaxed text-neutral-600">
-            Ask to move to a program in another college. The Dean of your current college releases
-            the request, the Dean of the target college accepts it, then the Registrar applies it
-            from the next term.
+            Ask to move to another program. The Dean of your current college releases the request,
+            the Dean of the target college accepts it, then the Registrar applies it from the next
+            term.
           </p>
         </div>
 
@@ -167,7 +167,7 @@ function FileError({ error }: { error: unknown }) {
   }
   const message =
     error instanceof ApiError && (error.code === "RESOURCE_NOT_FOUND" || error.status === 404)
-      ? "No active program has that code. Check the code and try again."
+      ? "That program is no longer open for shifting. Choose another program and try again."
       : `We couldn't send your shift request. ${errorMessage(error)}`;
   return (
     <p role="alert" className="flex items-start gap-2 text-sm text-red-700">
@@ -180,6 +180,7 @@ function FileError({ error }: { error: unknown }) {
 function ShiftRequestForm() {
   const ids = useId();
   const file = useFileShiftRequest();
+  const programs = useShiftTargetPrograms();
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState<string | null>(null);
   const [reason, setReason] = useState("");
@@ -188,9 +189,9 @@ function ShiftRequestForm() {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const target = code.trim().toUpperCase();
+    const target = code;
     const text = reason.trim();
-    setCodeError(target ? null : "Enter the code of the program you want to shift to.");
+    setCodeError(target ? null : "Choose the program you want to shift to.");
     setReasonError(text ? null : "Give a reason for your shift.");
     if (!target || !text) return;
     setFiled(null);
@@ -227,30 +228,45 @@ function ShiftRequestForm() {
 
       <form noValidate aria-label="Request a shift" onSubmit={submit} className="mt-4 space-y-3">
         <label htmlFor={`${ids}-code`} className="text-brand-ink block text-sm font-semibold">
-          Target program code (required)
+          Target program (required)
         </label>
-        <input
+        <select
           id={`${ids}-code`}
-          type="text"
           value={code}
-          maxLength={CODE_MAX}
           required
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
           aria-invalid={!!codeError}
           aria-describedby={`${ids}-code-help ${ids}-code-error`}
-          disabled={file.isPending}
+          disabled={file.isPending || !programs.isSuccess || programs.data.length === 0}
           onChange={(event) => {
             setCode(event.target.value);
             setCodeError(null);
           }}
-          className={`${INPUT} uppercase`}
-        />
+          className={INPUT}
+        >
+          <option value="">{programs.isPending ? "Loading programs…" : "Choose a program"}</option>
+          {programs.data?.map((program) => (
+            <option key={program.id} value={program.code}>
+              {shiftTargetLabel(program)}
+            </option>
+          ))}
+        </select>
         <p id={`${ids}-code-help`} className="text-brand-muted text-xs">
-          The code of the program you want to move to, such as BSA. Ask the target college if you
-          are not sure of it.
+          {programs.isSuccess && programs.data.length === 0
+            ? "No other programs are open for shifting right now. Ask the Registrar."
+            : "Active programs other than your own, with the college that offers each."}
         </p>
+        {programs.isError && (
+          <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-red-700">
+            <span>We couldn&apos;t load the programs.</span>
+            <button
+              type="button"
+              onClick={() => void programs.refetch()}
+              className="text-brand-crimson font-semibold underline"
+            >
+              Retry loading programs
+            </button>
+          </div>
+        )}
         <p
           id={`${ids}-code-error`}
           role={codeError ? "alert" : undefined}
