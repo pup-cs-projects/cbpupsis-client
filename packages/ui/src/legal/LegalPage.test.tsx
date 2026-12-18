@@ -21,7 +21,7 @@ describe("legal pages (FR-008)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Privacy Notice" })).toBeInTheDocument();
     expect(screen.getByText("Student Portal")).toBeInTheDocument();
     expect(screen.getByRole("note")).toHaveTextContent(/Draft/);
-    expect(screen.getByText(/^Last updated/)).toHaveTextContent("Last updated December 17, 2026");
+    expect(screen.getByText(/^Last updated/)).toHaveTextContent("Last updated December 18, 2026");
     const legal = screen.getByRole("navigation", { name: "Legal" });
     expect(within(legal).getByRole("link", { name: "Privacy Notice" })).toHaveAttribute(
       "href",
@@ -39,6 +39,37 @@ describe("legal pages (FR-008)", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: /one account per person/i }),
     ).toHaveAttribute("id", "one-account");
+  });
+
+  it("gives the new sections anchors too, such as evaluation anonymity and fair use (FR-008)", () => {
+    render(<PrivacyNotice portalName="Student Portal" />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: /faculty evaluations are anonymous/i }),
+    ).toHaveAttribute("id", "evaluation-anonymity");
+    expect(
+      screen.getByText(/at least five students in the section have answered/),
+    ).toBeInTheDocument();
+    cleanup();
+
+    render(<TermsOfUse portalName="Student Portal" />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: /using each feature properly/i }),
+    ).toHaveAttribute("id", "proper-use");
+  });
+
+  it("states the lockout and password rules the system enforces (FR-008)", () => {
+    render(<PrivacyNotice portalName="Student Portal" />);
+    expect(
+      screen.getByText(
+        /after 5 wrong passwords or codes within 15 minutes, the account locks for 15 minutes/,
+      ),
+    ).toBeInTheDocument();
+    cleanup();
+
+    render(<TermsOfUse portalName="Student Portal" />);
+    expect(screen.getByText(/at least 8 characters/)).toBeInTheDocument();
   });
 
   it("formats the last updated date the same in every time zone", () => {
