@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { appealSearch, isAppealable, termSectionId } from "./appeal";
 import type { GradeEntry, GradeStatus, TermGrades } from "./gradesTypes";
 import { termLabel } from "./useGrades";
 
@@ -27,15 +28,11 @@ export function StatusPill({ status }: { status: GradeStatus }) {
 
 /** AC-FORM-002.1: a posted mark opens the grade appeal form with its course and mark filled in. */
 function AppealLink({ grade }: { grade: GradeEntry }) {
-  if (!grade.sectionId || !grade.finalGrade || !grade.datePosted) return null;
+  if (!isAppealable(grade)) return null;
   return (
     <Link
       to="/forms/grade-appeal"
-      search={{
-        sectionId: grade.sectionId,
-        course: `${grade.courseCode} ${grade.courseTitle}`,
-        mark: grade.finalGrade,
-      }}
+      search={appealSearch(grade)}
       aria-label={`Appeal this grade: ${grade.courseCode}`}
       className="text-brand-crimson inline-flex min-h-11 items-center text-sm font-semibold whitespace-nowrap underline underline-offset-2"
     >
@@ -91,11 +88,15 @@ interface GradesTableProps {
 /** One term of the transcript: its grades, or why there are none. */
 export function GradesTable({ term, showTitle = false }: GradesTableProps) {
   const title = termLabel(term);
-  const appealable = term.grades.some((grade) => !!grade.sectionId && !!grade.finalGrade);
+  const appealable = term.grades.some(isAppealable);
   const headingId = `term-${term.termId}-heading`;
 
   return (
-    <section aria-labelledby={headingId} className="grades-term">
+    <section
+      id={termSectionId(term.termId)}
+      aria-labelledby={headingId}
+      className="grades-term scroll-mt-6"
+    >
       <h2
         id={headingId}
         className={
