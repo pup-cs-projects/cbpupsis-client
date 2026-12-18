@@ -10,3 +10,31 @@ export {
   type EnrollmentReportFilters,
   type EnrollmentReportRow,
 } from "./admin";
+export {
+  academicReportQuery,
+  parseGradeDistributionReport,
+  parseRetentionReport,
+  parseStandingReport,
+  type AcademicExportFormat,
+  type GradeDistributionFilters,
+  type GradeDistributionReport,
+  type GradeDistributionSection,
+  type RetentionReport,
+  type RetentionReportFilters,
+  type RetentionTermRow,
+  type StandingReport,
+  type StandingReportFilters,
+  type StandingReportRow,
+} from "./academic";
+export {
+  parseCollectionsReport,
+  parseRevenueReport,
+  type CollectionFigures,
+  type CollectionProgramRow,
+  type CollectionsReport,
+  type CollectionsReportFilters,
+  type FinancialExportFormat,
+  type RevenueReport,
+  type RevenueReportFilters,
+  type RevenueRow,
+} from "./financial";

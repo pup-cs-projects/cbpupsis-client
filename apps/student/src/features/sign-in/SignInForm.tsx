@@ -1,3 +1,4 @@
+import { SignInAgreement } from "@cbpupsis/account";
 import type { StudentCredentials } from "@cbpupsis/shared/auth";
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
@@ -267,6 +268,10 @@ export function SignInForm({
             >
               {busy ? "Signing in…" : "Sign in to Portal"}
             </button>
+            <SignInAgreement
+              className="font-medium text-white drop-shadow-sm"
+              linkClassName="font-semibold text-white underline underline-offset-2"
+            />
           </div>
         </div>
       </fieldset>

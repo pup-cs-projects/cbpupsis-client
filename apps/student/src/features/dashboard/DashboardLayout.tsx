@@ -1,5 +1,5 @@
-import { SignOutButton } from "@cbpupsis/account";
-import { HelpSupportButton, NotificationsMenu } from "@cbpupsis/ui";
+import { routerLegalLink, SignOutButton } from "@cbpupsis/account";
+import { HelpSupportButton, LegalLinks, NotificationsMenu } from "@cbpupsis/ui";
 import { Link, useLocation, useNavigate, type LinkProps } from "@tanstack/react-router";
 import { ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -93,6 +93,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: "My Schedule", to: "/schedule" },
       { label: "My Grades", to: "/grades" },
       { label: "Standing", to: "/standing" },
+      { label: "Academic Calendar", to: "/calendar" },
       { label: "Enrollment", to: "/enrollment" },
     ],
   },
@@ -107,9 +108,11 @@ const NAV_SECTIONS: NavSection[] = [
     label: "Forms & Requests",
     icon: <MailIcon />,
     children: [
+      { label: "Shift Program", to: "/forms/shift" },
       { label: "Add or Drop Courses", to: "/enrollment/add-drop" },
       { label: "Evaluations", to: "/evaluations" },
-      { label: "Track Requests" },
+      { label: "Request Records", to: "/forms/records" },
+      { label: "My requests", to: "/petitions" },
     ],
   },
   // Profile, Settings (with Change Password), and Logout live in the header's account menu.
@@ -395,6 +398,9 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           className="bg-brand-paper flex-1 overflow-y-auto focus-visible:outline-none! print:overflow-visible print:bg-white"
         >
           {children}
+          <footer className="text-brand-footer-text border-brand-border/30 border-t px-4 py-2 text-xs font-semibold md:px-8 print:hidden">
+            <LegalLinks renderLink={routerLegalLink} />
+          </footer>
         </main>
       </div>
     </div>
@@ -438,6 +444,13 @@ const SEARCH_TARGETS: { label: string; hint: string; to: LinkProps["to"]; keywor
     hint: "Forms and requests",
     to: "/enrollment/add-drop",
     keywords: "add drop courses subjects forms requests change load",
+  },
+  {
+    label: "My requests",
+    hint: "Every request and petition you filed, with its status",
+    to: "/petitions",
+    keywords:
+      "requests petitions appeals track status forms add drop overload waiver grade standing",
   },
   {
     label: "Billing & Payments",

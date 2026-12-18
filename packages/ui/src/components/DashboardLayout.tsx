@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { LegalLinks } from "../legal/LegalLinks";
+import { plainLegalLink, type RenderLegalLink } from "../legal/links";
 import { DashboardIcon } from "./DashboardIcon";
 import { HelpSupportButton } from "./HelpSupportButton";
 
@@ -22,6 +24,7 @@ export function DashboardLayout({
   activeSection,
   profileLink,
   notificationsLink,
+  legalLink = plainLegalLink,
 }: {
   children: ReactNode;
   portal: string;
@@ -33,6 +36,8 @@ export function DashboardLayout({
   homeLink: (className: string, children: ReactNode) => ReactNode;
   profileLink?: (className: string, children: ReactNode) => ReactNode;
   notificationsLink?: (className: string, children: ReactNode) => ReactNode;
+  /** Draws the Privacy Notice and Terms of Use links in the footer; pass the router's Link. */
+  legalLink?: RenderLegalLink;
 }) {
   const [isExpanded, setIsExpanded] = useState(() => {
     try {
@@ -306,6 +311,9 @@ export function DashboardLayout({
           className="bg-brand-paper min-w-0 flex-1 overflow-y-auto focus-visible:outline-none! print:overflow-visible print:bg-white"
         >
           {children}
+          <footer className="text-brand-footer-text border-brand-border/30 border-t px-4 py-2 text-xs font-semibold md:px-8 print:hidden">
+            <LegalLinks renderLink={legalLink} />
+          </footer>
         </main>
       </div>
     </div>

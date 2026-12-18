@@ -33,3 +33,12 @@ export { DashboardHeader } from "./components/DashboardHeader";
 
 export { NotificationsMenu, type NotificationsMenuItem } from "./components/NotificationsMenu";
 export { HelpSupportButton, SUPPORT_EMAIL } from "./components/HelpSupportButton";
+
+export {
+  LegalLinks,
+  PrivacyNotice,
+  TermsOfUse,
+  plainLegalLink,
+  type LegalPath,
+  type RenderLegalLink,
+} from "./legal";

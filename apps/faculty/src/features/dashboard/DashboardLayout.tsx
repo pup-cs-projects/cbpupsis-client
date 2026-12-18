@@ -1,4 +1,4 @@
-import { SignOutButton } from "@cbpupsis/account";
+import { routerLegalLink, SignOutButton } from "@cbpupsis/account";
 import {
   DashboardHeader,
   DashboardIcon,
@@ -20,7 +20,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const activeSection =
     pathname.startsWith("/profile") || pathname.startsWith("/change-password")
       ? "Settings"
-      : pathname.startsWith("/grade-corrections")
+      : pathname.startsWith("/grade-corrections") || pathname.startsWith("/grade-appeals")
         ? "Forms & Requests"
         : pathname.startsWith("/grades") || pathname.startsWith("/incompletes")
           ? "Grades"
@@ -35,6 +35,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <PortalDashboardLayout
       portal="Faculty"
+      legalLink={routerLegalLink}
       activeSection={activeSection}
       headerTools={
         <DashboardHeader
@@ -122,6 +123,14 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               content: (
                 <Link to="/grade-corrections" className={settingsLink}>
                   Correction of Entry
+                </Link>
+              ),
+            },
+            {
+              label: "Grade appeals",
+              content: (
+                <Link to="/grade-appeals" className={settingsLink}>
+                  Grade appeals
                 </Link>
               ),
             },

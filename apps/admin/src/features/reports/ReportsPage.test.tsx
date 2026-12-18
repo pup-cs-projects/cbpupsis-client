@@ -123,8 +123,8 @@ describe("Reports page, Enrollment tab (US-RPT-001)", () => {
 
   it("AC-RPT-001.4: finance sees no Enrollment tab and loads no report data", async () => {
     const { source } = openPage("finance");
-    expect(await screen.findByText("No reports are available to your role.")).toBeInTheDocument();
-    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: "Financial" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Enrollment" })).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getAllByRole("button", { name: "Reports" })[0]!);
     expect(screen.queryByRole("link", { name: "Enrollment" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Enrollment, coming soon" })).toBeInTheDocument();
@@ -285,8 +285,8 @@ describe("Reports page, Enrollment tab (US-RPT-001)", () => {
     const view = openPage("dean", source);
     await view.user.selectOptions(await screen.findByLabelText("Term *"), TERM);
     await view.user.click(screen.getByRole("button", { name: "Generate report" }));
-    expect(await screen.findByText("No reports are available to your role.")).toBeInTheDocument();
-    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(await screen.findByText("This page is not available to your role.")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Enrollment" })).not.toBeInTheDocument();
   });
 
   it("has no axe violations with a generated report", async () => {

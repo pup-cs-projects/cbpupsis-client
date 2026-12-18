@@ -123,6 +123,9 @@ function toApiError(response: Response, data: unknown): ApiError {
   const details = {
     ...(isRecord(envelope.details) ? envelope.details : {}),
     ...(Array.isArray(envelope.unmet_rules) ? { unmet_rules: envelope.unmet_rules } : {}),
+    // The input a refusal is about, at the top level: a 409 USER_ALREADY_EXISTS names `email` or
+    // `institutional_id`, and a 400 INVALID_INPUT names the filter it rejected.
+    ...(typeof envelope.field === "string" ? { field: envelope.field } : {}),
     ...(code === "GRADE_MODE_MISMATCH" && typeof envelope.gradingMode === "string"
       ? { gradingMode: envelope.gradingMode }
       : {}),
@@ -137,6 +140,17 @@ function toApiError(response: Response, data: unknown): ApiError {
           opensAt: typeof envelope.opensAt === "string" ? envelope.opensAt : null,
           closesAt: typeof envelope.closesAt === "string" ? envelope.closesAt : null,
         }
+      : {}),
+    // A refused upload or field names it at the top level (grade appeals, US-FORM-002).
+    ...(typeof envelope.field === "string" ? { field: envelope.field } : {}),
+    ...(Array.isArray(envelope.acceptedFormats) &&
+    envelope.acceptedFormats.every((format) => typeof format === "string")
+      ? { acceptedFormats: envelope.acceptedFormats }
+      : {}),
+    ...(typeof envelope.maxBytes === "number" ? { maxBytes: envelope.maxBytes } : {}),
+    // 409 GRADE_APPEAL_ALREADY_OPEN names the open appeal.
+    ...(code === "GRADE_APPEAL_ALREADY_OPEN" && typeof envelope.appealId === "string"
+      ? { appealId: envelope.appealId }
       : {}),
   };
   const reason =

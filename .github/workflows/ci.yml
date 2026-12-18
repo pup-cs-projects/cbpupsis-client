@@ -64,7 +64,14 @@ jobs:
           # Inlined into the bundle at build time. A placeholder is enough to
           # prove the build works; deploy workflows set the real value.
           VITE_API_BASE_URL: http://localhost:8000/api/v1
+          # Every production build needs it for robots.txt, security.txt, and the student
+          # sitemap. The .invalid domain can never resolve, so nothing points anywhere real.
+          VITE_PUBLIC_SITE_URL: https://portal.cbpupsis.invalid
         run: npm run build
+
+      - name: Check the build for source maps and secrets
+        # Anything a VITE_* variable holds ends up in the public JavaScript (FR-008).
+        run: bash scripts/check-build.sh
 
       - name: Upload coverage
         if: always()
@@ -89,7 +96,6 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Audit production dependencies
-        # continue-on-error so an advisory published upstream does not block an
-        # unrelated PR. It shows in the run summary and is triaged as an issue.
-        continue-on-error: true
+        # A high or critical advisory in anything the portals ship fails the run
+        # (FR-008). Dev-only tools never reach a browser, so they are left out.
         run: npm audit --omit=dev --audit-level=high

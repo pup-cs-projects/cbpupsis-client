@@ -62,6 +62,19 @@ export interface SessionOptions {
 }
 
 /**
+ * Forget what this tab kept for the signed-in person, such as the student's pending payment id,
+ * so the next person at a shared computer finds none of it (FR-008, RA 10173). localStorage only
+ * ever holds UI state, such as whether the sidebar is open, so it stays.
+ */
+function clearTabStorage() {
+  try {
+    sessionStorage.clear();
+  } catch {
+    // Storage the browser blocks holds nothing to clear.
+  }
+}
+
+/**
  * The signed-in state for one app.
  *
  * Tokens live in this closure and nowhere else: never localStorage or sessionStorage
@@ -93,6 +106,7 @@ export function createSession({ refresh, logout }: SessionOptions): Session {
     if (!current) return;
     tokens = null;
     activity = null;
+    clearTabStorage();
     emit(event);
     await logout(current.refreshToken).catch(() => undefined);
   }
