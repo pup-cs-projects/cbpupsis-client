@@ -77,6 +77,36 @@ export interface ShiftRequest {
   createdAt: string;
 }
 
+/** A program the student may shift to (`ShiftTargetProgramRead`). */
+export interface ShiftTargetProgram {
+  id: string;
+  /** Sent back as `targetProgramCode` when filing. */
+  code: string;
+  name: string;
+  department: string;
+  /** The owning college, or null when the program has none on record. */
+  college: string | null;
+}
+
+export function parseShiftTargetPrograms(value: unknown): ShiftTargetProgram[] {
+  return parse.array(value).map((item) => {
+    const raw = parse.record(item);
+    return {
+      id: parse.string(raw.id),
+      code: parse.string(raw.code),
+      name: parse.string(raw.name),
+      department: parse.string(raw.department),
+      college: blankToNull(raw.college),
+    };
+  });
+}
+
+/** "BSA: Bachelor of Science in Accountancy (College of Accountancy and Finance)" */
+export function shiftTargetLabel(program: ShiftTargetProgram): string {
+  const base = `${program.code}: ${program.name}`;
+  return program.college ? `${base} (${program.college})` : base;
+}
+
 export interface NewShiftRequest {
   targetProgramCode: string;
   reason: string;
@@ -127,6 +157,17 @@ export function createStudentShiftRequestsApi(client: ApiClient) {
     async list(accessToken: string, signal?: AbortSignal): Promise<ShiftRequest[]> {
       return parseShiftRequests(
         await client.request("/student/shift-requests", { method: "GET", accessToken, signal }),
+      );
+    },
+
+    /** Active programs other than the student's own, ordered by code. */
+    async programs(accessToken: string, signal?: AbortSignal): Promise<ShiftTargetProgram[]> {
+      return parseShiftTargetPrograms(
+        await client.request("/student/shift-requests/programs", {
+          method: "GET",
+          accessToken,
+          signal,
+        }),
       );
     },
 

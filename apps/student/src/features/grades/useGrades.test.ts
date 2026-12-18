@@ -10,8 +10,6 @@ function record(academicYear: string, semester: TermGrades["semester"], gpa: str
     semester,
     gpa,
     standingStatus: "Good Standing",
-    isAppealOpen: false,
-    appealDeadlineDays: null,
     grades: [],
   } satisfies TermGrades;
 }
