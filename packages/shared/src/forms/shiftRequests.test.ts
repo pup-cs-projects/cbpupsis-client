@@ -7,6 +7,7 @@ import {
   createStudentShiftRequestsApi,
   holdLabel,
   holdsFromDetails,
+  shiftTargetLabel,
 } from "./shiftRequests";
 
 const client = createApiClient("http://api.test/api/v1");
@@ -69,6 +70,35 @@ describe("student shift requests API (US-FORM-004)", () => {
     expect(new URL(String(fetch.mock.calls[0]![0])).pathname).toBe(
       "/api/v1/student/shift-requests",
     );
+  });
+
+  it("lists the programs the student may shift to", async () => {
+    const fetch = stubFetch(
+      Response.json([
+        {
+          id: "70000000-0000-4000-8000-000000000001",
+          code: "BSA",
+          name: "Bachelor of Science in Accountancy",
+          department: "Accountancy",
+          college: "College of Accountancy and Finance",
+        },
+        {
+          id: "70000000-0000-4000-8000-000000000002",
+          code: "BSX",
+          name: "Bachelor of Science in Something",
+          department: "Something",
+          college: null,
+        },
+      ]),
+    );
+    const programs = await student.programs("token");
+    expect(new URL(String(fetch.mock.calls[0]![0])).pathname).toBe(
+      "/api/v1/student/shift-requests/programs",
+    );
+    expect(programs.map(shiftTargetLabel)).toEqual([
+      "BSA: Bachelor of Science in Accountancy (College of Accountancy and Finance)",
+      "BSX: Bachelor of Science in Something",
+    ]);
   });
 
   it("AC-FORM-004.2: surfaces 409 SHIFT_HOLD_OPEN with its holds", async () => {

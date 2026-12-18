@@ -39,9 +39,6 @@ export interface TermGrades extends TermRef {
   /** The term's GPA as the registrar computed it: "1.25". Null until every grade is in. */
   gpa: string | null;
   standingStatus: StandingStatus;
-  isAppealOpen: boolean;
-  /** Days left to file an appeal for this term. Null when appeals are closed. */
-  appealDeadlineDays: number | null;
   grades: GradeEntry[];
 }
 

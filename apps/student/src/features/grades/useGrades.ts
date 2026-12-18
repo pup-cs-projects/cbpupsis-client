@@ -62,9 +62,6 @@ function toTermGrades(record: TranscriptTerm, standing: string | null): TermGrad
     termId: record.term.id,
     gpa: record.gwa,
     standingStatus: standingStatus(standing),
-    // The API has no appeal window yet; the page says appeals are unavailable.
-    isAppealOpen: false,
-    appealDeadlineDays: null,
     grades: record.courses.map((course): GradeEntry => ({
       id: course.enrollmentId,
       sectionId: course.sectionId,
@@ -153,8 +150,6 @@ export function transcriptTerms({ entryTerm, currentTerm, terms }: StudentGrades
         termId: `term-${index}`,
         gpa: null,
         standingStatus: "Pending Evaluation",
-        isAppealOpen: false,
-        appealDeadlineDays: null,
         grades: [],
       },
     );

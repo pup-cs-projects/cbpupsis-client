@@ -10,6 +10,27 @@ import { renderApp } from "../../test/renderApp";
 
 const LIST_ROUTE = "GET /student/shift-requests";
 const FILE_ROUTE = "POST /student/shift-requests";
+const PROGRAMS_ROUTE = "GET /student/shift-requests/programs";
+const PROGRAMS = [
+  {
+    id: "60000000-0000-4000-8000-000000000002",
+    code: "BSA",
+    name: "Bachelor of Science in Accountancy",
+    department: "Accountancy",
+    college: "College of Accountancy and Finance",
+  },
+  {
+    id: "60000000-0000-4000-8000-000000000003",
+    code: "BSBA-MM",
+    name: "Bachelor of Science in Business Administration major in Marketing Management",
+    department: "Marketing Management",
+    college: "College of Business Administration",
+  },
+];
+const BSA_LABEL = "BSA: Bachelor of Science in Accountancy (College of Accountancy and Finance)";
+const BSBA_LABEL =
+  "BSBA-MM: Bachelor of Science in Business Administration major in Marketing Management " +
+  "(College of Business Administration)";
 const OPEN_ID = "50000000-0000-4000-8000-000000000001";
 
 type Body = Record<string, unknown>;
@@ -62,6 +83,7 @@ function openPage(routes: Parameters<typeof mockApi>[0] = {}) {
   const api = mockApi({
     [ME_ROUTE]: { status: 200, body: me },
     [LIST_ROUTE]: { status: 200, body: [] },
+    [PROGRAMS_ROUTE]: { status: 200, body: PROGRAMS },
     ...routes,
   });
   renderApp("/forms/shift");
@@ -70,13 +92,25 @@ function openPage(routes: Parameters<typeof mockApi>[0] = {}) {
 
 const form = () => screen.findByRole("form", { name: "Request a shift" });
 
+const PROGRAM_LABEL = "Target program (required)";
+
+async function choose(
+  shiftForm: HTMLElement,
+  user: ReturnType<typeof userEvent.setup>,
+  label: string,
+) {
+  const select = within(shiftForm).getByLabelText(PROGRAM_LABEL);
+  await waitFor(() => expect(select).toBeEnabled());
+  await user.selectOptions(select, within(select).getByRole("option", { name: label }));
+}
+
 async function fill(
   user: ReturnType<typeof userEvent.setup>,
-  code = "bsa",
+  label = BSA_LABEL,
   reason = "I want to become a CPA.",
 ) {
   const shiftForm = await form();
-  await user.type(within(shiftForm).getByLabelText("Target program code (required)"), code);
+  await choose(shiftForm, user, label);
   await user.type(within(shiftForm).getByLabelText("Why do you want to shift? (required)"), reason);
   await user.click(within(shiftForm).getByRole("button", { name: "Send shift request" }));
   return shiftForm;
@@ -88,10 +122,12 @@ afterEach(() => {
 });
 
 describe("ShiftRequestPage form (US-FORM-004)", () => {
-  it("shows a target program field and a reason field", async () => {
+  it("lists the programs the student may shift to, with each college", async () => {
     openPage();
     const shiftForm = await form();
-    expect(within(shiftForm).getByLabelText("Target program code (required)")).toBeInTheDocument();
+    const select = within(shiftForm).getByLabelText(PROGRAM_LABEL);
+    expect(await within(select).findByRole("option", { name: BSA_LABEL })).toBeInTheDocument();
+    expect(within(select).getByRole("option", { name: BSBA_LABEL })).toBeInTheDocument();
     expect(
       within(shiftForm).getByLabelText("Why do you want to shift? (required)"),
     ).toBeInTheDocument();
@@ -122,7 +158,7 @@ describe("ShiftRequestPage form (US-FORM-004)", () => {
     const shiftForm = await form();
     await user.click(within(shiftForm).getByRole("button", { name: "Send shift request" }));
     expect(
-      await within(shiftForm).findByText("Enter the code of the program you want to shift to."),
+      await within(shiftForm).findByText("Choose the program you want to shift to."),
     ).toBeInTheDocument();
     expect(within(shiftForm).getByText("Give a reason for your shift.")).toBeInTheDocument();
     expect(api.called(FILE_ROUTE)).toHaveLength(0);
@@ -158,7 +194,7 @@ describe("ShiftRequestPage form (US-FORM-004)", () => {
         state: "PENDING_ACCEPTANCE",
       }),
     });
-    const shiftForm = await fill(user, "BSBA");
+    const shiftForm = await fill(user, BSBA_LABEL);
     const alert = await within(shiftForm).findByRole("alert");
     expect(alert).toHaveTextContent("You already have an open shift request.");
     const link = within(alert).getByRole("link", { name: "View your open request" });
@@ -168,17 +204,46 @@ describe("ShiftRequestPage form (US-FORM-004)", () => {
     );
   });
 
-  it("404 RESOURCE_NOT_FOUND says no active program has that code", async () => {
+  it("404 RESOURCE_NOT_FOUND says the program is no longer open", async () => {
     const { user } = openPage({
       [FILE_ROUTE]: {
         status: 404,
         body: { status: 404, message: "Not found", detail: "Missing", code: "RESOURCE_NOT_FOUND" },
       },
     });
-    const shiftForm = await fill(user, "NOPE");
+    const shiftForm = await fill(user);
     expect(await within(shiftForm).findByRole("alert")).toHaveTextContent(
-      "No active program has that code.",
+      "That program is no longer open for shifting.",
     );
+  });
+
+  it("says so when no program is open, and keeps the select disabled", async () => {
+    openPage({ [PROGRAMS_ROUTE]: { status: 200, body: [] } });
+    const shiftForm = await form();
+    expect(
+      await within(shiftForm).findByText(
+        "No other programs are open for shifting right now. Ask the Registrar.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(shiftForm).getByLabelText(PROGRAM_LABEL)).toBeDisabled();
+  });
+
+  it("offers a retry when the programs fail to load", async () => {
+    const { user } = openPage({
+      [PROGRAMS_ROUTE]: [
+        { status: 500, body: { status: 500, message: "Error", detail: "Boom" } },
+        { status: 200, body: PROGRAMS },
+      ],
+    });
+    const shiftForm = await form();
+    await user.click(
+      await within(shiftForm).findByRole("button", { name: "Retry loading programs" }),
+    );
+    expect(
+      await within(within(shiftForm).getByLabelText(PROGRAM_LABEL)).findByRole("option", {
+        name: BSA_LABEL,
+      }),
+    ).toBeInTheDocument();
   });
 });
 
@@ -229,8 +294,11 @@ describe("ShiftRequestPage accessibility", () => {
   it("can be filed with the keyboard alone", async () => {
     const { api, user } = openPage({ [FILE_ROUTE]: { status: 201, body: request() } });
     const shiftForm = await form();
-    within(shiftForm).getByLabelText("Target program code (required)").focus();
-    await user.keyboard("BSA");
+    const select = within(shiftForm).getByLabelText(PROGRAM_LABEL);
+    await waitFor(() => expect(select).toBeEnabled());
+    select.focus();
+    await user.selectOptions(select, "BSA");
+    expect(select).toHaveFocus();
     await user.tab();
     await user.keyboard("Career change.");
     await user.tab();

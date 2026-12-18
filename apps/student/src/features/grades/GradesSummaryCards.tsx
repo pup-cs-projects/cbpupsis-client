@@ -1,6 +1,7 @@
-import { Notice } from "@cbpupsis/ui";
-import { useId, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { useId, type ReactNode } from "react";
 
+import { appealSearch, isAppealable, termSectionId } from "./appeal";
 import type { CumulativeSummary, StandingStatus, TermGrades } from "./gradesTypes";
 
 function Icon({ children, className = "size-5" }: { children: ReactNode; className?: string }) {
@@ -59,24 +60,22 @@ interface AcademicSummaryProps {
   term: TermGrades | undefined;
 }
 
-const APPEAL_UNAVAILABLE =
-  "Grade appeals are currently unavailable here. Please file through your department.";
+const APPEAL_BUTTON =
+  "bg-brand-crimson hover:bg-brand-crimson-dark flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white transition-colors";
+
+/** How an appeal moves, from the grade appeals rules: no filing deadline, 14 days to the Chair. */
+const APPEAL_ROUTE =
+  "An appeal goes to your instructor first. If there is no action in 14 days, it moves to the Department Chair.";
 
 /**
- * Term GPA beside the cumulative GWA, then units earned, standing, the GWA note, and the grade
- * appeal window.
+ * Term GPA beside the cumulative GWA, then units earned, standing, the GWA note, and the way to
+ * appeal a posted grade of the term on screen.
  */
 export function AcademicSummaryCard({ summary, term }: AcademicSummaryProps) {
   const standing = term?.standingStatus ?? "Pending Evaluation";
-  const tooltipId = useId();
-  // Counts presses, so the toast shows again on every click, even after it was dismissed.
-  const [appealPresses, setAppealPresses] = useState(0);
-  const appealText =
-    term?.isAppealOpen && term.appealDeadlineDays !== null
-      ? `Formal appeals for this term close in ${term.appealDeadlineDays} ${
-          term.appealDeadlineDays === 1 ? "day" : "days"
-        }.`
-      : "The appeal window for this term is closed.";
+  const hintId = useId();
+  const appealable = term?.grades.filter(isAppealable) ?? [];
+  const [only] = appealable;
 
   return (
     <section aria-labelledby="academic-summary-heading" className={`grades-panel ${card}`}>
@@ -121,36 +120,38 @@ export function AcademicSummaryCard({ summary, term }: AcademicSummaryProps) {
       </p>
 
       <div className="mt-4 border-t border-neutral-200 pt-4 print:hidden">
-        <p className="mb-2 text-xs text-neutral-500">{appealText}</p>
+        <p id={hintId} className="mb-2 text-xs text-neutral-500">
+          {appealable.length === 0
+            ? "No posted grades to appeal in this term."
+            : appealable.length === 1
+              ? APPEAL_ROUTE
+              : `Choose the grade with "Appeal this grade" in the table. ${APPEAL_ROUTE}`}
+        </p>
 
-        {/* Appeals are out of scope for US-STU-004: unavailable, never dead. The button stays
-            focusable so keyboard and screen reader users learn why, and a press says so too. */}
-        <div className="group relative">
-          <button
-            type="button"
-            aria-disabled="true"
-            aria-describedby={tooltipId}
-            onClick={() => setAppealPresses((n) => n + 1)}
-            className="bg-brand-crimson hover:bg-brand-crimson-dark flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white transition-colors"
+        {appealable.length === 1 && only && (
+          <Link
+            to="/forms/grade-appeal"
+            search={appealSearch(only)}
+            aria-label={`Initiate Grade Appeal: ${only.courseCode}`}
+            aria-describedby={hintId}
+            className={APPEAL_BUTTON}
           >
             <DocumentIcon />
             Initiate Grade Appeal
-          </button>
-          <span
-            id={tooltipId}
-            role="tooltip"
-            className="bg-brand-ink pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 w-max max-w-[16rem] -translate-x-1/2 rounded-lg px-3 py-2 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none"
+          </Link>
+        )}
+        {appealable.length > 1 && term && (
+          <a
+            href={`#${termSectionId(term.termId)}`}
+            aria-label="Initiate Grade Appeal: choose a grade in the table"
+            aria-describedby={hintId}
+            className={APPEAL_BUTTON}
           >
-            {APPEAL_UNAVAILABLE}
-          </span>
-        </div>
+            <DocumentIcon />
+            Initiate Grade Appeal
+          </a>
+        )}
       </div>
-
-      {appealPresses > 0 && (
-        <Notice key={appealPresses} tone="info">
-          {APPEAL_UNAVAILABLE}
-        </Notice>
-      )}
     </section>
   );
 }

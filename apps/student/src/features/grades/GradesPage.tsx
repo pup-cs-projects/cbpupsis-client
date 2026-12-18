@@ -63,7 +63,7 @@ function Loading() {
   );
 }
 
-/** US-STU-004: the student's final grades by term, the averages, and the appeal window. */
+/** US-STU-004: the student's final grades by term, the averages, and how to appeal a grade. */
 export function GradesPage() {
   const grades = useGrades();
   const data = grades.data;
