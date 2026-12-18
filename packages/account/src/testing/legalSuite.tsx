@@ -79,15 +79,19 @@ export function legalSuite(
       for (const heading of [
         /who runs cbpupsis/i,
         /what each portal collects/i,
+        /why we need your data/i,
+        /faculty evaluations are anonymous/i,
         /who receives your data/i,
+        /how we protect your record/i,
         /how long it is kept/i,
         /your rights/i,
         /how to ask for a copy or a correction/i,
+        /contact us/i,
       ])
         expect(screen.getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
       expect(screen.getByText(/^Resend, to send email/)).toBeInTheDocument();
       expect(screen.getByText(/^Xendit, to take online payments/)).toBeInTheDocument();
-      expect(screen.getByText(/National Privacy Commission/)).toBeInTheDocument();
+      expect(screen.getAllByText(/National Privacy Commission/).length).toBeGreaterThan(0);
       expect(screen.getByText(/^Last updated/)).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/");
       expect(document.title).toBe("Privacy Notice | CBPUPSIS");
@@ -104,8 +108,11 @@ export function legalSuite(
         /who may use each portal/i,
         /one account per person/i,
         /acceptable use/i,
+        /using each feature properly/i,
         /what happens on misuse/i,
         /official records/i,
+        /system availability and maintenance/i,
+        /support and help/i,
       ])
         expect(screen.getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
       expect(screen.getAllByText(/Student Handbook 2019/).length).toBeGreaterThan(0);
