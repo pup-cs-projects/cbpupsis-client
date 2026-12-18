@@ -203,14 +203,14 @@ skipping them locally only moves the failure to your PR.
 
 ## 6. What CI checks
 
-| Workflow             | When                                                                     | What                                                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml`             | every push to `dev`, every PR, and as the first stage of every deploy    | typecheck, lint, format check, tests with coverage, production build, `npm audit`                                                                                |
-| `deploy.yml`         | every push to `staging` (deploys staging) or `main` (deploys production) | CI; builds the student, faculty, and admin portals against `/api/v1` on their own domain; uploads each to its bucket; refreshes the CDN; smoke-tests each portal |
-| `pr-conventions.yml` | every PR                                                                 | Conventional Commits title; branch name; base branch (story -> FR branch -> `dev`, fixes back into their branch, releases `dev` -> `staging` -> `main`)          |
+| Workflow             | When                                                                     | What                                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`             | every push to `dev`, every PR, and as the first stage of every deploy    | typecheck, lint, format check, tests with coverage, production build, `npm audit`                                                                                            |
+| `deploy.yml`         | every push to `staging` (deploys staging) or `main` (deploys production) | CI; builds the student, faculty, admin, and superadmin portals against `/api/v1` on their own domain; uploads each to its bucket; refreshes the CDN; smoke-tests each portal |
+| `pr-conventions.yml` | every PR                                                                 | Conventional Commits title; branch name; base branch (story -> FR branch -> `dev`, fixes back into their branch, releases `dev` -> `staging` -> `main`)                      |
 
 A deploy that fails shows as a red run on the `staging` or `main` branch. The infrastructure it
-deploys to is defined in `cbpupsis-infra`. The superadmin portal is not deployed yet.
+deploys to is defined in `cbpupsis-infra`. The superadmin portal calls the admin API on its own domain.
 
 The org is on the GitHub Free plan, so these checks cannot be made required. **The team rule is
 that nobody merges a PR with a red check.** To read a failure: `gh run view <id> --log-failed`.
