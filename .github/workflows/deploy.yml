@@ -4,7 +4,9 @@
 #   ci -> approve -> build and upload each portal -> smoke test
 #
 # Each portal is served by CloudFront from a private S3 bucket, and CloudFront
-# forwards /api/* to that role's API on the same origin. So every build calls
+# forwards /api/* to that role's API on the same origin. The superadmin portal
+# has no API of its own: its /api/* goes to the admin API (cbpupsis-infra,
+# modules/environment). So every build calls
 # the API at the relative path /api/v1: one build works under any domain, and
 # the browser never makes a cross-origin request.
 #
@@ -16,8 +18,6 @@
 # role that trusts only this repository's `staging` or `main` branch (see
 # cbpupsis-infra, modules/github-deploy-roles). The role ARNs are repository
 # variables, not secrets: AWS_DEPLOY_ROLE_STAGING and AWS_DEPLOY_ROLE_PROD.
-#
-# The superadmin portal is not deployed: no environment hosts it yet.
 
 name: deploy
 
@@ -92,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [student, faculty, admin]
+        app: [student, faculty, admin, superadmin]
     env:
       APP: ${{ matrix.app }}
       ENVIRONMENT_NAME: ${{ needs.target.outputs.environment }}
