@@ -1,4 +1,4 @@
-import { SignOutButton } from "@cbpupsis/account";
+import { routerLegalLink, SignOutButton } from "@cbpupsis/account";
 import {
   DashboardIcon,
   DashboardProfileCard,
@@ -9,6 +9,15 @@ import type { ReactNode } from "react";
 
 import { useMe } from "../sign-in/useAdminAuth";
 import { isReviewerRole } from "../enrollment-requests/reviewRules";
+import { canReadRecordsRequests } from "../records-requests/access";
+import { isCatalogRole } from "../catalog/catalogUi";
+import { hasReportTab } from "../reports/access";
+import { canManageFees } from "../fee-structures/access";
+import { canReadEvaluationResults } from "../evaluation-results/access";
+import { canReadGradeAppeals } from "../grade-appeals/access";
+import { canReadCalendar } from "../academic-calendar/access";
+import { canReadStandingAppeals } from "../standing-appeals/access";
+import { canReadShiftRequests } from "../shift-requests/access";
 import { useProfile } from "./queries";
 
 /** Portal navigation and account wiring, separate from the dashboard page like student. */
@@ -22,6 +31,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <PortalDashboardLayout
       portal="Admin"
+      legalLink={routerLegalLink}
       homeLink={(className, children) => (
         <Link to="/dashboard" className={className}>
           {children}
@@ -39,8 +49,41 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           label: "Academics",
           icon: <DashboardIcon name="mail" />,
           children: [
-            { label: "Calendar" },
-            { label: "Courses" },
+            canReadCalendar(me.data?.position)
+              ? {
+                  label: "Calendar",
+                  content: (
+                    <Link to="/academic-calendar" className={settingsLink}>
+                      Calendar
+                    </Link>
+                  ),
+                }
+              : { label: "Calendar" },
+            // Chair, Dean, and Registrar hold ReadRecordsRequest; Finance never sees the link.
+            ...(canReadRecordsRequests(me.data?.position)
+              ? [
+                  {
+                    label: "Records requests",
+                    content: (
+                      <Link to="/records-requests" className={settingsLink}>
+                        Records requests
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
+            ...(isCatalogRole(me.data?.position)
+              ? [
+                  {
+                    label: "Courses",
+                    content: (
+                      <Link to="/catalog" className={settingsLink}>
+                        Courses
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
             ...(me.data?.position === "dean"
               ? [
                   {
@@ -68,6 +111,45 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                   },
                 ]
               : []),
+            // Chair, Dean, and Registrar read standing appeals; Finance never sees the link.
+            ...(canReadStandingAppeals(me.data?.position)
+              ? [
+                  {
+                    label: "Standing appeals",
+                    content: (
+                      <Link to="/standing-appeals" className={settingsLink}>
+                        Standing appeals
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
+            // Chair, Dean, and Registrar read escalated grade appeals (ReadGradeAppeal).
+            ...(canReadGradeAppeals(me.data?.position)
+              ? [
+                  {
+                    label: "Grade appeals",
+                    content: (
+                      <Link to="/grade-appeals" className={settingsLink}>
+                        Grade appeals
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
+            // Chair, Dean, and Registrar hold ReadShiftRequest; other roles never see the link.
+            ...(canReadShiftRequests(me.data?.position)
+              ? [
+                  {
+                    label: "Shift requests",
+                    content: (
+                      <Link to="/shift-requests" className={settingsLink}>
+                        Shift requests
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
           ],
         },
         {
@@ -75,8 +157,51 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           icon: <DashboardIcon name="briefcase" />,
           children: [
             { label: "User Management" },
-            { label: "Enrollment" },
-            { label: "Financial" },
+            hasReportTab(me.data?.position, "enrollment")
+              ? {
+                  label: "Enrollment",
+                  content: (
+                    <Link to="/reports" className={settingsLink}>
+                      Enrollment
+                    </Link>
+                  ),
+                }
+              : { label: "Enrollment" },
+            ...(hasReportTab(me.data?.position, "academic")
+              ? [
+                  {
+                    label: "Academic",
+                    content: (
+                      <Link to="/reports" search={{ tab: "academic" }} className={settingsLink}>
+                        Academic
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
+            // Chair and Dean only: Registrar and Finance never see the item (US-FORM-001).
+            ...(canReadEvaluationResults(me.data?.position)
+              ? [
+                  {
+                    label: "Evaluation results",
+                    content: (
+                      <Link to="/evaluation-results" className={settingsLink}>
+                        Evaluation results
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
+            hasReportTab(me.data?.position, "financial")
+              ? {
+                  label: "Financial",
+                  content: (
+                    <Link to="/reports" search={{ tab: "financial" }} className={settingsLink}>
+                      Financial
+                    </Link>
+                  ),
+                }
+              : { label: "Financial" },
             { label: "System Health" },
           ],
         },
@@ -91,6 +216,25 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                     content: (
                       <Link to="/grade-corrections" className={settingsLink}>
                         Correction of Entry
+                      </Link>
+                    ),
+                  },
+                ],
+              },
+            ]
+          : []),
+        // Finance alone holds ManageFeeStructure; Registrar, Dean, and Chair never see the link.
+        ...(canManageFees(me.data?.position)
+          ? [
+              {
+                label: "Financial",
+                icon: <DashboardIcon name="briefcase" />,
+                children: [
+                  {
+                    label: "Fee structure",
+                    content: (
+                      <Link to="/fee-structures" className={settingsLink}>
+                        Fee structure
                       </Link>
                     ),
                   },

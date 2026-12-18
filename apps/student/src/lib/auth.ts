@@ -1,24 +1,28 @@
 import type { AccountConfig } from "@cbpupsis/account";
 import { createStudentAccountApi, createStudentPaymentsApi } from "@cbpupsis/shared/account";
 import { createApiClient } from "@cbpupsis/shared/api";
+import { createAcademicCalendarApi } from "@cbpupsis/shared/calendar";
 import { createPasswordApi, createSession, createStudentAuthApi } from "@cbpupsis/shared/auth";
-import { createStudentDashboardApi } from "@cbpupsis/shared/dashboard";
+import { createNotificationsApi, createStudentDashboardApi } from "@cbpupsis/shared/dashboard";
 import {
   createStudentAddDropApi,
   createStudentCertificateApi,
   createStudentEnrollmentApi,
   createStudentWaiverApi,
 } from "@cbpupsis/shared/enrollment";
+import { createStudentEvaluationsApi } from "@cbpupsis/shared/evaluations/student";
+import { createStudentGradeAppealsApi } from "@cbpupsis/shared/forms/grade-appeals";
+import { createStudentPetitionsApi } from "@cbpupsis/shared/forms/petitions";
+import { createStudentRecordsRequestsApi } from "@cbpupsis/shared/forms/records-requests";
 import { createStudentGradesApi } from "@cbpupsis/shared/grades";
 import { createStudentProfileApi } from "@cbpupsis/shared/profile";
 import { createStudentScheduleApi } from "@cbpupsis/shared/schedule";
+import { createStudentStandingApi } from "@cbpupsis/shared/standing";
+import { createStudentShiftRequestsApi } from "@cbpupsis/shared/forms/shift-requests";
 
 import { readStudentApiConfig } from "./apiConfig";
 
-const apiConfig = readStudentApiConfig({
-  VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
-  VITE_STUDENT_SCHEDULE_API_PATH: import.meta.env.VITE_STUDENT_SCHEDULE_API_PATH,
-});
+const apiConfig = readStudentApiConfig({ VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL });
 const apiClient = createApiClient(apiConfig.baseUrl);
 
 export const authApi = createStudentAuthApi(apiClient);
@@ -45,7 +49,16 @@ export const certificateApi = createStudentCertificateApi(apiClient);
 export const profileApi = createStudentProfileApi(apiClient);
 
 /** The student's course schedule and its PDF and .ics exports (US-STU-003). */
-export const scheduleApi = createStudentScheduleApi(apiClient, apiConfig.schedulePath);
+export const scheduleApi = createStudentScheduleApi(apiClient);
+
+/** The student's academic standing and their standing appeals (US-ACAD-001). */
+export const standingApi = createStudentStandingApi(apiClient);
+
+/** The student's requests to shift to a program in another college (US-FORM-004). */
+export const shiftRequestsApi = createStudentShiftRequestsApi(apiClient);
+
+/** The current and next term's dates, periods, and holidays (US-ACAD-003). */
+export const calendarApi = createAcademicCalendarApi(apiClient);
 
 /** The student's add and drop requests and the sections they may add (US-ENRL-004). */
 export const addDropApi = createStudentAddDropApi(apiClient);
@@ -55,6 +68,18 @@ export const studentAccountApi = createStudentAccountApi(apiClient);
 
 /** Paying the balance online: the payable account, the payment, its status, its receipt (US-FIN-002). */
 export const studentPaymentsApi = createStudentPaymentsApi(apiClient);
+
+/** The student's anonymous faculty evaluations, one per enrolled section (US-FORM-001). */
+export const evaluationsApi = createStudentEvaluationsApi(apiClient);
+
+/** The student's grade appeals: file one with evidence, and follow it (US-FORM-002). */
+export const gradeAppealsApi = createStudentGradeAppealsApi(apiClient);
+
+/** Every request and petition the student filed, with its status (US-FORM-003). */
+export const petitionsApi = createStudentPetitionsApi(apiClient);
+
+/** The student's transcript and honorable dismissal requests (US-FORM-005). */
+export const recordsRequestsApi = createStudentRecordsRequestsApi(apiClient);
 
 /** This app's one session. Tokens stay in memory; a reload restores it from the refresh cookie. */
 export const session = createSession(authApi);
@@ -66,3 +91,10 @@ export const account: AccountConfig = {
   passwordApi,
   keepAlive: () => session.authorized(authApi.me),
 };
+
+/** The header bell: the caller's own notifications. */
+export const notificationsApi = createNotificationsApi(apiClient);
+export const loadNotifications = (signal: AbortSignal) =>
+  session.authorized((token) => notificationsApi.list(token, signal));
+export const markAllNotificationsRead = () =>
+  session.authorized((token) => notificationsApi.markAllRead(token));

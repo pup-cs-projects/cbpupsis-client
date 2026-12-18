@@ -98,15 +98,15 @@ export function StatusPageLayout({
         <nav aria-label="University information" className="flex flex-wrap gap-x-6 sm:gap-x-10">
           <a
             className="inline-flex min-h-11 items-center rounded-sm uppercase hover:underline"
-            href="https://www.pup.edu.ph/privacy/"
+            href="/privacy"
           >
-            Privacy Policy
+            Privacy Notice
           </a>
           <a
             className="inline-flex min-h-11 items-center rounded-sm uppercase hover:underline"
-            href="https://www.pup.edu.ph/terms/"
+            href="/terms"
           >
-            Terms of Service
+            Terms of Use
           </a>
           <a
             className="inline-flex min-h-11 items-center rounded-sm uppercase hover:underline"

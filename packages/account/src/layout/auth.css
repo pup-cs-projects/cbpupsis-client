@@ -293,6 +293,15 @@
   text-transform: uppercase;
   text-decoration: none;
 }
+.sign-in-agreement {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+.sign-in-agreement a:hover {
+  text-decoration-thickness: 2px;
+}
 .portal-footer a:hover,
 .account-help a:hover,
 .forgot-password:hover {
