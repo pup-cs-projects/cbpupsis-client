@@ -74,15 +74,37 @@ export interface DashboardEmptyStates {
   announcements: string | null;
   events: string | null;
   recentActivity: string | null;
+  /** Why there is no term to show. Null from an API that does not send it yet. */
+  currentTerm: string | null;
+  /** Why there is no unit limit (no curriculum load on record). Null when there is one. */
+  enrollment: string | null;
 }
+
+/** The API's name for each panel that can fail on its own, and this client's. */
+const PANELS = {
+  student: "student",
+  current_term: "currentTerm",
+  holds: "holds",
+  standing: "standing",
+  enrollment: "enrollment",
+  periods: "periods",
+  announcements: "announcements",
+  events: "events",
+  recent_activity: "recentActivity",
+} as const;
+export type DashboardPanel = (typeof PANELS)[keyof typeof PANELS];
+
+/** The panels the API could not read, each with its message. Empty when all is well. */
+export type DashboardPanelErrors = Partial<Record<DashboardPanel, string>>;
 
 /**
  * GET /student/dashboard (US-101): the signed-in student's landing view in one call.
  * Only the sections a screen shows are read; the rest of the response is ignored.
  */
 export interface StudentDashboard {
+  /** Every detail is null when the API could not read the student. */
   student: DashboardStudent;
-  /** Null when no term is set up yet. */
+  /** Null when no term is set up yet, or when the API could not read it. */
   currentTerm: DashboardTerm | null;
   /**
    * Empty when the student has none. Null when the section is missing or unreadable, which is
@@ -93,6 +115,7 @@ export interface StudentDashboard {
   events: DashboardEvent[];
   recentActivity: DashboardActivity[];
   emptyStates: DashboardEmptyStates;
+  panelErrors: DashboardPanelErrors;
 }
 
 /**
@@ -124,7 +147,8 @@ function blank(value: unknown): string | null {
 }
 
 function parseStudent(value: unknown): DashboardStudent {
-  const s = parse.record(value);
+  // Null when the API could not read the student: every detail is then unknown, not a default.
+  const s = value === null ? {} : parse.record(value);
   const studentNumber = blank(s.student_number);
   const name = blank(s.name);
   return {
@@ -173,6 +197,7 @@ function parseHolds(value: unknown): DashboardHold[] | null {
 }
 
 function parseTerm(value: unknown): DashboardTerm | null {
+  if (value === null) return null;
   const t = parse.record(value);
   const academicYear = blank(t.academic_year);
   const semester = blank(t.semester);
@@ -216,20 +241,43 @@ function parseActivity(value: unknown): DashboardActivity {
   };
 }
 
+/** An API that does not report failed panels yet sends none, which reads as no failures. */
+function parsePanelErrors(value: unknown): DashboardPanelErrors {
+  if (value === undefined || value === null) return {};
+  const errors: DashboardPanelErrors = {};
+  for (const [name, message] of Object.entries(parse.record(value))) {
+    // A panel this client does not know has nowhere to show.
+    if (!Object.hasOwn(PANELS, name)) continue;
+    errors[PANELS[name as keyof typeof PANELS]] =
+      blank(message) ?? "This section could not be loaded.";
+  }
+  return errors;
+}
+
+/** A list section. It may be null only when the API says it could not read it. */
+function parseList<T>(value: unknown, item: (value: unknown) => T, error?: string): T[] {
+  return error !== undefined && !Array.isArray(value) ? [] : parse.array(value).map(item);
+}
+
 function parseDashboard(value: unknown): StudentDashboard {
   const d = parse.record(value);
   const empty = parse.record(d.empty_states);
+  const panelErrors = parsePanelErrors(d.panel_errors);
   return {
     student: parseStudent(d.student),
     currentTerm: parseTerm(d.current_term),
-    holds: parseHolds(d.holds),
-    announcements: parse.array(d.announcements).map(parseAnnouncement),
-    events: parse.array(d.events).map(parseEvent),
-    recentActivity: parse.array(d.recent_activity).map(parseActivity),
+    // A failed read is unknown holds, whatever came with it.
+    holds: panelErrors.holds ? null : parseHolds(d.holds),
+    announcements: parseList(d.announcements, parseAnnouncement, panelErrors.announcements),
+    events: parseList(d.events, parseEvent, panelErrors.events),
+    recentActivity: parseList(d.recent_activity, parseActivity, panelErrors.recentActivity),
     emptyStates: {
       announcements: blank(empty.announcements),
       events: blank(empty.events),
       recentActivity: blank(empty.recent_activity),
+      currentTerm: blank(empty.current_term),
+      enrollment: blank(empty.enrollment),
     },
+    panelErrors,
   };
 }
