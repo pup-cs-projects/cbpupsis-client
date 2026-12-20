@@ -10,7 +10,7 @@ pull request. The backend team has its own guide in
 | Backend developers (3)    | The API, in `cbpupsis-api`                                     |
 | Product owner (@JpCurada) | Backlog, priorities, final review, merges to `main`            |
 
-Work is tracked on the [CBPUPSIS Client board](https://github.com/orgs/pup-cs-projects/projects/3).
+Work is tracked on the [CBPUPSIS board](https://github.com/orgs/pup-cs-projects/projects/4).
 
 ## Contents
 
@@ -257,7 +257,7 @@ Stories live in cbpupsis-api; this repository holds their `[WEB]` tasks. The ful
 
 **Ready to start** when the issue has:
 
-- [ ] A parent epic, and `type:`, `area:`, and `priority:` labels
+- [ ] A parent, one `type:` and one `module:` label, and one MoSCoW label
 - [ ] Acceptance criteria that can fail
 - [ ] An SRS reference
 - [ ] The API endpoints it needs, either merged or with a linked API issue
