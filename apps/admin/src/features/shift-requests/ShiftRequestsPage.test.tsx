@@ -328,7 +328,7 @@ describe("Shift request decisions (US-FORM-004)", () => {
     const dialog = await openDecision(view, "Apply", "Pedro Penduko", "Apply shift");
     await view.user.click(within(dialog).getByRole("button", { name: "Apply shift" }));
     expect(
-      await screen.findByText("Shift applied. The program changes from the next term."),
+      await screen.findByText("Shift applied. The program and curriculum change right away."),
     ).toBeInTheDocument();
     expect(view.source.decide).toHaveBeenCalledWith(accepted.requestId, { decision: "APPLY" });
   });
