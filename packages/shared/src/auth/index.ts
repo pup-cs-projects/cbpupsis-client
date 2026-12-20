@@ -1,4 +1,4 @@
-export type { MfaChallenge, MfaMethod, Role } from "./common";
+export { keepSessionAlive, type MfaChallenge, type MfaMethod, type Role } from "./common";
 export {
   createSession,
   type Session,
@@ -7,8 +7,8 @@ export {
   type Tokens,
 } from "./session";
 export { parseProvisioningUri, type TotpSetup } from "./totp";
-export { IDLE_TIMEOUT_MS, IDLE_WARNING_MS, idleState, type IdleState } from "./idle";
-export { NOTICES } from "./notices";
+export { IDLE_TIMEOUT_MS, IDLE_WARNING_MS, idleState, idleWarningMs, type IdleState } from "./idle";
+export { minutesText, NOTICES } from "./notices";
 export {
   CHANGE_PASSWORD_POLICY,
   CHARACTER_RULES,

@@ -5,6 +5,7 @@ import {
   createPasswordApi,
   createProfileApi,
   createSession,
+  keepSessionAlive,
 } from "@cbpupsis/shared/auth";
 
 import { createFacultyGradesApi } from "@cbpupsis/shared/grades";
@@ -39,7 +40,7 @@ export const account: AccountConfig = {
   portalName: "Faculty Portal",
   session,
   passwordApi,
-  keepAlive: () => session.authorized(authApi.me),
+  keepAlive: () => keepSessionAlive(session, authApi),
 };
 
 /** The header bell: the caller's own notifications. */

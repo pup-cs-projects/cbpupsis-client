@@ -1,6 +1,11 @@
 import type { AccountConfig } from "@cbpupsis/account";
 import { createApiClient } from "@cbpupsis/shared/api";
-import { createPasswordApi, createSession, createSuperadminAuthApi } from "@cbpupsis/shared/auth";
+import {
+  createPasswordApi,
+  createSession,
+  createSuperadminAuthApi,
+  keepSessionAlive,
+} from "@cbpupsis/shared/auth";
 
 export const apiClient = createApiClient(
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1",
@@ -19,5 +24,5 @@ export const account: AccountConfig = {
   portalName: "Superadmin Portal",
   session,
   passwordApi,
-  keepAlive: () => session.authorized(authApi.me),
+  keepAlive: () => keepSessionAlive(session, authApi),
 };

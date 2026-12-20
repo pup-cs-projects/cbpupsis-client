@@ -12,6 +12,7 @@ import { CalendarModal } from "./CalendarModal";
 import { DashboardLayout } from "./DashboardLayout";
 import { EventRow } from "./EventRow";
 import { HoldBanners } from "./HoldBanners";
+import { PanelError } from "./PanelError";
 import { useDashboard } from "./queries";
 import { CARD_LIMIT, newestFirst, studentDetails, upcomingEvents } from "./view";
 
@@ -22,6 +23,14 @@ const GALLERY_PHOTOS = [
   { id: 3, src: "/assets/gallery/pup-pylon.webp", alt: "PUP Pylons" },
   { id: 4, src: "/assets/gallery/pup-gate.webp", alt: "PUP Gate" },
   { id: 5, src: "/assets/gallery/pup-student.webp", alt: "Campus Life" },
+] as const;
+
+/** Panels with no section of their own: the page only says when they could not be checked. */
+const UNPLACED_PANELS = [
+  ["currentTerm", "Current term"],
+  ["standing", "Academic standing"],
+  ["enrollment", "Unit load"],
+  ["periods", "Enrollment periods"],
 ] as const;
 
 // ---- Icons (decorative) ----
@@ -91,6 +100,8 @@ export function HomePage() {
   const today = todayInManila();
   const upcoming = data ? upcomingEvents(data.events, today) : [];
   const recentActivity = data ? newestFirst(data.recentActivity) : [];
+  const errors = data?.panelErrors ?? {};
+  const retry = { retrying: dashboard.isFetching, onRetry: () => void dashboard.refetch() };
 
   return (
     <DashboardLayout>
@@ -125,16 +136,40 @@ export function HomePage() {
               "Welcome back!"
             )}
           </h1>
-          {data && (
-            <p className="text-brand-ink mt-2 text-sm font-medium break-words">
-              {studentDetails(data)}
-            </p>
-          )}
+          {data &&
+            (errors.student ? (
+              <div className="mt-3">
+                <PanelError label="Your details" message={errors.student} {...retry} />
+              </div>
+            ) : (
+              <p className="text-brand-ink mt-2 text-sm font-medium break-words">
+                {studentDetails(data)}
+              </p>
+            ))}
           {data?.term && (
             <p className="text-brand-muted mt-2 text-sm">
               Currently viewing{" "}
               <span className="text-brand-ink font-semibold">{data.term.termName}</span> data.
             </p>
+          )}
+          {data && !data.term && !errors.currentTerm && data.emptyMessages.term && (
+            <p className="text-brand-muted mt-2 text-sm break-words">{data.emptyMessages.term}</p>
+          )}
+          {/* No curriculum load on record: the API's words, never a made-up unit limit. */}
+          {data && !errors.enrollment && data.emptyMessages.unitLoad && (
+            <p className="text-brand-muted mt-2 text-sm break-words">
+              {data.emptyMessages.unitLoad}
+            </p>
+          )}
+          {UNPLACED_PANELS.some(([panel]) => errors[panel]) && (
+            <div className="mt-3 space-y-3">
+              {UNPLACED_PANELS.map(([panel, label]) => {
+                const message = errors[panel];
+                return (
+                  message && <PanelError key={panel} label={label} message={message} {...retry} />
+                );
+              })}
+            </div>
           )}
         </section>
 
@@ -172,7 +207,11 @@ export function HomePage() {
             </h2>
 
             {dashboard.isPending && <Loading label="Loading announcements" />}
+            {errors.announcements && (
+              <PanelError label="Announcements" message={errors.announcements} {...retry} />
+            )}
             {data &&
+              !errors.announcements &&
               (data.announcements.length === 0 ? (
                 <div className="border-brand-border/25 text-brand-muted rounded-xl border bg-white px-5 py-6 text-sm">
                   {data.emptyMessages.announcements}
@@ -211,7 +250,9 @@ export function HomePage() {
               </h2>
 
               {dashboard.isPending && <Loading label="Loading events" />}
+              {errors.events && <PanelError label="Events" message={errors.events} {...retry} />}
               {data &&
+                !errors.events &&
                 (upcoming.length === 0 ? (
                   <p className="text-brand-muted px-1 text-sm">{data.emptyMessages.events}</p>
                 ) : (
@@ -223,7 +264,7 @@ export function HomePage() {
                 ))}
 
               {/* Past events stay one tap away, in the full calendar. */}
-              {data && data.events.length > 0 && (
+              {data && !errors.events && data.events.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setCalendarOpen(true)}
@@ -245,7 +286,11 @@ export function HomePage() {
               </h2>
 
               {dashboard.isPending && <Loading label="Loading recent activity" />}
+              {errors.recentActivity && (
+                <PanelError label="Recent activity" message={errors.recentActivity} {...retry} />
+              )}
               {data &&
+                !errors.recentActivity &&
                 (recentActivity.length === 0 ? (
                   <p className="text-brand-muted text-sm">{data.emptyMessages.recentActivity}</p>
                 ) : (

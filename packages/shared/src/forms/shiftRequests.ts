@@ -39,7 +39,7 @@ export const SHIFT_STATE_STEPS: Record<ShiftRequestState, string> = {
   PENDING_RELEASE: "Waiting for the Dean of the current college to release it.",
   PENDING_ACCEPTANCE: "Waiting for the Dean of the target college to accept it.",
   PENDING_REGISTRAR: "Accepted. Waiting for the Registrar to apply it.",
-  APPLIED: "Applied. The program and curriculum change from the next term.",
+  APPLIED: "Applied. The program and curriculum change right away.",
   REJECTED: "Rejected. This request is closed.",
 };
 

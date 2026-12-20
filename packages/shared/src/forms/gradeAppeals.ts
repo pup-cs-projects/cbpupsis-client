@@ -209,9 +209,31 @@ export function createStudentGradeAppealsApi(client: ApiClient) {
   };
 }
 
+const EVIDENCE_EXTENSIONS: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+};
+
+/** The name to save evidence under, the same one the API gives the file. */
+export function gradeAppealEvidenceName(contentType: string): string {
+  const extension = EVIDENCE_EXTENSIONS[contentType];
+  return extension ? `grade-appeal-evidence.${extension}` : "grade-appeal-evidence";
+}
+
+/** GET the evidence file, for whoever may read that appeal; 404 for anyone else. */
+function evidenceOf(client: ApiClient, portal: "faculty" | "admin") {
+  return (accessToken: string, appealId: string): Promise<Blob> =>
+    client.requestBlob(`/${portal}/grade-appeals/${encodeURIComponent(appealId)}/evidence`, {
+      accessToken,
+    });
+}
+
 /** The faculty member lists and decides appeals on the sections they teach. */
 export function createFacultyGradeAppealsApi(client: ApiClient) {
   return {
+    evidence: evidenceOf(client, "faculty"),
+
     async list(accessToken: string, query?: PageQuery, signal?: AbortSignal) {
       return parseGradeAppealPage(
         await client.request(`/faculty/grade-appeals${pageQuery(query)}`, {
@@ -241,6 +263,8 @@ export function createFacultyGradeAppealsApi(client: ApiClient) {
  */
 export function createAdminGradeAppealsApi(client: ApiClient) {
   return {
+    evidence: evidenceOf(client, "admin"),
+
     async list(accessToken: string, query?: PageQuery, signal?: AbortSignal) {
       return parseGradeAppealPage(
         await client.request(`/admin/grade-appeals${pageQuery(query)}`, {

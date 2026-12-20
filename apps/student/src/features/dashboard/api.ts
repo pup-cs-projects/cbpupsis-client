@@ -69,7 +69,10 @@ export function toDashboard(data: StudentDashboard): Dashboard {
       announcements: data.emptyStates.announcements ?? FALLBACK_EMPTY.announcements,
       events: data.emptyStates.events ?? FALLBACK_EMPTY.events,
       recentActivity: data.emptyStates.recentActivity ?? FALLBACK_EMPTY.recentActivity,
+      term: data.emptyStates.currentTerm,
+      unitLoad: data.emptyStates.enrollment,
     },
+    panelErrors: data.panelErrors,
   };
 }
 

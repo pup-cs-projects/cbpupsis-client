@@ -18,7 +18,14 @@ function dashboard(overrides: Partial<StudentDashboard> = {}): StudentDashboard 
     announcements: [],
     events: [],
     recentActivity: [],
-    emptyStates: { announcements: null, events: null, recentActivity: null },
+    emptyStates: {
+      announcements: null,
+      events: null,
+      recentActivity: null,
+      currentTerm: null,
+      enrollment: null,
+    },
+    panelErrors: {},
     ...overrides,
   };
 }
@@ -95,7 +102,7 @@ describe("shaping the API's dashboard for the screen", () => {
   it("uses the API's empty-state words, with its own when the API sends none", () => {
     const view = toDashboard(
       dashboard({
-        emptyStates: { announcements: "Nothing posted yet.", events: null, recentActivity: null },
+        emptyStates: { ...dashboard().emptyStates, announcements: "Nothing posted yet." },
       }),
     );
 

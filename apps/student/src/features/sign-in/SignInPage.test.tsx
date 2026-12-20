@@ -165,6 +165,24 @@ describe("student sign-in (US-101)", () => {
     expect(router.state.location.pathname).toBe("/change-password");
   });
 
+  it("goes straight to the password change when sign-in says so, without another call", async () => {
+    const api = mockApi({
+      "POST /auth/student/login": {
+        status: 200,
+        body: { ...tokens, passwordChangeRequired: true },
+      },
+    });
+    const router = renderApp("/");
+    await screen.findByRole("heading", { name: "Hello, Iskolar." });
+
+    await fillAndSubmit();
+
+    expect(await screen.findByRole("heading", { name: "Choose your own password" })).toHaveFocus();
+    expect(screen.getByText(/Your account has a temporary password/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/change-password");
+    expect(api.called("GET /auth/student/me")).toHaveLength(0);
+  });
+
   it("offers a reset when the temporary password has expired", async () => {
     mockApi({
       "POST /auth/student/login": {

@@ -67,8 +67,8 @@ export function ShiftRequestPage() {
           </h1>
           <p className="mt-1 max-w-3xl text-sm leading-relaxed text-neutral-600">
             Ask to move to another program. The Dean of your current college releases the request,
-            the Dean of the target college accepts it, then the Registrar applies it from the next
-            term.
+            the Dean of the target college accepts it, then the Registrar applies it. The program
+            and curriculum change right away.
           </p>
         </div>
 

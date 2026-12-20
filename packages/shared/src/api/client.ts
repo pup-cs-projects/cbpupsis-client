@@ -121,6 +121,7 @@ function toApiError(response: Response, data: unknown): ApiError {
       ? Date.now() + retrySeconds * 1000
       : undefined;
   const details = {
+    ...(Array.isArray(envelope.detail) ? { errors: fieldReasons(envelope.detail) } : {}),
     ...(isRecord(envelope.details) ? envelope.details : {}),
     ...(Array.isArray(envelope.unmet_rules) ? { unmet_rules: envelope.unmet_rules } : {}),
     // The input a refusal is about, at the top level: a 409 USER_ALREADY_EXISTS names `email` or
@@ -164,6 +165,20 @@ function toApiError(response: Response, data: unknown): ApiError {
     details,
     reason,
   });
+}
+
+/**
+ * FastAPI's list of refused fields (`{ loc: ["body", "phone"], msg }`) as field and reason, the
+ * shape the API's own VALIDATION_ERROR gives in `details.errors`. The first reason for a field wins.
+ */
+function fieldReasons(list: unknown[]): Record<string, string> {
+  const reasons: Record<string, string> = {};
+  for (const item of list) {
+    if (!isRecord(item) || typeof item.msg !== "string" || !Array.isArray(item.loc)) continue;
+    const field: unknown = item.loc.at(-1);
+    if (typeof field === "string") reasons[field] ??= item.msg.replace(/^Value error, /, "");
+  }
+  return reasons;
 }
 
 /**

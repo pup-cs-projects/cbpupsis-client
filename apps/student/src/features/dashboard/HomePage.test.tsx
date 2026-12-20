@@ -596,3 +596,84 @@ describe("320px layout", () => {
     expect(wraps(within(section("Recent Activity")).getByText(`${LONG_WORD}.`))).toBe(true);
   });
 });
+
+describe("AC-STU-001.3 to 001.5: a panel the API could not read says so", () => {
+  it("shows each failed panel's message with its own Retry, and no made-up value", async () => {
+    openHome({
+      student: null,
+      current_term: null,
+      holds: null,
+      standing: null,
+      enrollment: null,
+      announcements: [],
+      panel_errors: {
+        student: "We could not load your details.",
+        current_term: "We could not load the term.",
+        holds: "We could not load your holds.",
+        standing: "We could not load your standing.",
+        enrollment: "We could not load your unit load.",
+        periods: "We could not load the periods.",
+        announcements: "We could not load announcements.",
+        events: "We could not load events.",
+        recent_activity: "We could not load your activity.",
+      },
+    });
+
+    expect(await screen.findByText("We could not load your details.")).toBeInTheDocument();
+    for (const name of [
+      "Retry Your details",
+      "Retry Current term",
+      "Retry Academic standing",
+      "Retry Unit load",
+      "Retry Enrollment periods",
+      "Retry Announcements",
+      "Retry Events",
+      "Retry Recent activity",
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+    expect(await holdsNotice()).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Welcome back!" })).toBeInTheDocument();
+    const page = screen.getByRole("main");
+    expect(page).not.toHaveTextContent(/Good Standing|1st year|units|unavailable/i);
+    expect(page).not.toHaveTextContent("No announcements at this time.");
+    expect(page).not.toHaveTextContent("No upcoming events");
+  });
+
+  it("asks again on Retry and shows the panel once it loads", async () => {
+    signInDirectly();
+    const api = mockApi({
+      [ME_ROUTE]: { status: 200, body: me },
+      [DASHBOARD_ROUTE]: [
+        { status: 200, body: dashboard({ student: null, panel_errors: { student: "Not now." } }) },
+        { status: 200, body: dashboard({ panel_errors: {} }) },
+      ],
+    });
+    renderApp("/dashboard");
+
+    await userEvent.click(await screen.findByRole("button", { name: "Retry Your details" }));
+
+    expect(await screen.findByText("BSCS · 3rd year · Enrolled")).toBeInTheDocument();
+    expect(screen.queryByText("Not now.")).not.toBeInTheDocument();
+    expect(api.called(DASHBOARD_ROUTE)).toHaveLength(2);
+  });
+
+  it("shows the API's words for no term and no unit load, and no limit of its own", async () => {
+    openHome({
+      current_term: null,
+      enrollment: { enrolled_units: "0.0", effective_ceiling: null, prescribed_load: null },
+      empty_states: {
+        announcements: null,
+        events: null,
+        recent_activity: null,
+        current_term: "No academic term is set up yet.",
+        enrollment: "No curriculum load is on record.",
+      },
+      panel_errors: {},
+    });
+
+    expect(await screen.findByText("No academic term is set up yet.")).toBeInTheDocument();
+    expect(screen.getByText("No curriculum load is on record.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Retry/ })).not.toBeInTheDocument();
+  });
+});
