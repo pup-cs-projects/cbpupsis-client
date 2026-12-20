@@ -58,6 +58,7 @@ function sourceFor(overrides: Partial<GradeAppealReviewSource> = {}): GradeAppea
         notice: input.decision === "APPROVE" ? NOTICE : null,
       }),
     ),
+    evidence: vi.fn(() => Promise.resolve(new Blob(["x"]))),
     ...overrides,
   };
 }
@@ -157,6 +158,42 @@ describe("FacultyGradeAppealsPage (US-FORM-002)", () => {
     // An escalated appeal is the Chair's now: no buttons for the faculty member.
     expect(screen.queryByRole("button", { name: "Approve appeal of Maria Clara" })).toBeNull();
     expect(view.source.list).toHaveBeenCalledWith({ limit: 20, offset: 0 }, expect.anything());
+    await expectNoAxeViolations();
+  });
+
+  it("downloads an appeal's evidence, busy meanwhile and keeping focus", async () => {
+    const saved: string[] = [];
+    Object.assign(URL, { createObjectURL: vi.fn(() => "blob:x"), revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved.push(this.download);
+    });
+    let finish = (_file: Blob) => {};
+    const evidence = vi.fn(() => new Promise<Blob>((resolve) => (finish = resolve)));
+    const view = openPage(sourceFor({ evidence }));
+    await table();
+
+    screen.getByRole("button", { name: "Download evidence of Juan Dela Cruz" }).focus();
+    await view.user.keyboard("{Enter}");
+    const busy = screen.getByRole("button", { name: "Downloading evidence of Juan Dela Cruz" });
+    expect(busy).toHaveFocus();
+    await view.user.keyboard("{Enter}");
+    expect(evidence).toHaveBeenCalledTimes(1);
+    finish(new Blob(["x"], { type: "application/pdf" }));
+
+    await waitFor(() => expect(saved).toEqual(["grade-appeal-evidence.pdf"]));
+    expect(evidence).toHaveBeenCalledWith(pending.appealId);
+  });
+
+  it("says why evidence did not download, and lets the reviewer try again", async () => {
+    const evidence = vi.fn(() => Promise.reject(new ApiError(0, "NETWORK_ERROR")));
+    const view = openPage(sourceFor({ evidence }));
+    await table();
+    const button = screen.getByRole("button", { name: "Download evidence of Juan Dela Cruz" });
+    await view.user.click(button);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't download the file/);
+    expect(button).not.toHaveAttribute("aria-disabled");
     await expectNoAxeViolations();
   });
 

@@ -4,8 +4,9 @@ import { apiClient, session } from "../../lib/auth";
 
 const api = createAdminGradeAppealsApi(apiClient);
 
-/** GET and PATCH /admin/grade-appeals, through the portal's session (US-FORM-002). */
+/** /admin/grade-appeals: list, decide, and evidence, through the portal's session (US-FORM-002). */
 export const adminGradeAppealSource: GradeAppealReviewSource = {
   list: (query, signal) => session.authorized((token) => api.list(token, query, signal)),
   decide: (appealId, input) => session.authorized((token) => api.decide(token, appealId, input)),
+  evidence: (appealId) => session.authorized((token) => api.evidence(token, appealId)),
 };
