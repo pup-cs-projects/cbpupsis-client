@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createApiClient } from "./client";
-import { ApiError, errorMessage, isChallengeRejected, isThrottled } from "./errors";
+import { ApiError, errorMessage, fieldErrors, isChallengeRejected, isThrottled } from "./errors";
 
 const client = createApiClient("http://api.test/api/v1/");
 
@@ -268,5 +268,31 @@ describe("the API's own words", () => {
   it("falls back to a generic sentence for a wordless code or a non-API error", () => {
     expect(errorMessage(new ApiError(500, "SOMETHING_NEW"))).toMatch(/Try again/);
     expect(errorMessage(new Error("boom"))).toMatch(/Try again/);
+  });
+});
+
+describe("a typed route's 422", () => {
+  it("gives each refused field its reason, the first one winning", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            detail: [
+              { loc: ["body", "phone"], msg: "Value error, Enter a mobile number.", type: "x" },
+              { loc: ["body", "phone"], msg: "Second reason.", type: "x" },
+              { loc: ["body"], msg: 5 },
+            ],
+          }),
+          { status: 422 },
+        ),
+      ),
+    );
+
+    const error = await createApiClient("http://api.test/api/v1")
+      .request("/student/profile", { method: "PATCH", body: {} })
+      .catch((caught: unknown) => caught);
+
+    expect(fieldErrors(error)).toEqual({ phone: "Enter a mobile number." });
   });
 });
