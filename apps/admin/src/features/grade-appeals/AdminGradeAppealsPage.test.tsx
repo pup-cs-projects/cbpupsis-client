@@ -63,6 +63,7 @@ function sourceFor(overrides: Partial<GradeAppealReviewSource> = {}): GradeAppea
         notice: null,
       }),
     ),
+    evidence: vi.fn(() => Promise.resolve(new Blob(["x"]))),
     ...overrides,
   };
 }
@@ -313,5 +314,40 @@ describe("Chair decisions (US-FORM-002)", () => {
     const dialog = await openDecision(view, "Approve");
     await view.user.click(within(dialog).getByRole("button", { name: "Approve appeal" }));
     expect(await screen.findByText("This page is not available to your role.")).toBeInTheDocument();
+  });
+
+  it.each(["chairperson", "dean", "registrar"])(
+    "lets the %s download the evidence of an appeal in scope",
+    async (position) => {
+      Object.assign(URL, { createObjectURL: vi.fn(() => "blob:x"), revokeObjectURL: vi.fn() });
+      const saved: string[] = [];
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+        this: HTMLAnchorElement,
+      ) {
+        saved.push(this.download);
+      });
+      const source = sourceFor();
+      openPage(position, source);
+
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Download evidence of Maria Clara" }),
+      );
+
+      await waitFor(() => expect(saved).toEqual(["grade-appeal-evidence.png"]));
+      expect(source.evidence).toHaveBeenCalledWith(approved.appealId);
+    },
+  );
+
+  it("says when the evidence is not available", async () => {
+    openPage(
+      "chairperson",
+      sourceFor({ evidence: vi.fn(() => Promise.reject(apiError(404, "RESOURCE_NOT_FOUND"))) }),
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Download evidence of Juan Dela Cruz" }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("This file is not available.");
   });
 });

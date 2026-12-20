@@ -54,8 +54,8 @@ const DECISION_COPY: Record<
   APPLY: {
     button: "Apply",
     title: "Apply shift",
-    done: "Shift applied. The program changes from the next term.",
-    help: "Applying changes the student's program and curriculum from the next term.",
+    done: "Shift applied. The program and curriculum change right away.",
+    help: "The program and curriculum change right away.",
   },
   REJECT: {
     button: "Reject",

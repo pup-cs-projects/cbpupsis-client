@@ -315,6 +315,32 @@ describe("faculty sign-in (US-102)", () => {
     },
   );
 
+  it("shows the recovery codes before the password change on a first sign-in", async () => {
+    mockApi({
+      "POST /auth/faculty/login": { status: 200, body: challenge(true) },
+      "POST /auth/faculty/mfa/totp/enroll": {
+        status: 200,
+        body: { secret: "TESTSECRET234", provisioning_uri: provisioningUri },
+      },
+      "POST /auth/faculty/mfa/totp/confirm": {
+        status: 200,
+        body: { ...tokens, recovery_codes: ["TEST-1111"], passwordChangeRequired: true },
+      },
+    });
+    renderApp("/");
+    await submitPassword();
+    fireEvent.click(await screen.findByRole("button", { name: "Set up authenticator" }));
+    await screen.findByLabelText("Setup key");
+    await enterCode("654321", "Verify authenticator");
+
+    expect(await screen.findByRole("list", { name: "Recovery codes" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "I have saved my recovery codes" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Choose your own password" }),
+    ).toBeInTheDocument();
+  });
+
   it("returns to sign-in with the API's reason when the session ends right after the code", async () => {
     mockApi({
       "POST /auth/faculty/login": { status: 200, body: challenge(false) },
@@ -331,6 +357,25 @@ describe("faculty sign-in (US-102)", () => {
 
     expect(await screen.findByText(SESSION_ENDED)).toHaveAttribute("role", "status");
     expect(screen.getByRole("heading", { name: "Faculty Portal" })).toBeInTheDocument();
+  });
+
+  it("goes straight to the password change when the second factor says so, without another call", async () => {
+    const api = mockApi({
+      "POST /auth/faculty/login": { status: 200, body: challenge(false) },
+      "POST /auth/faculty/mfa/verify": {
+        status: 200,
+        body: { ...tokens, passwordChangeRequired: true },
+      },
+    });
+    const router = renderApp("/");
+
+    await submitPassword();
+    await enterCode();
+
+    expect(await screen.findByRole("heading", { name: "Choose your own password" })).toHaveFocus();
+    expect(screen.getByText(/Your account has a temporary password/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/change-password");
+    expect(api.called("GET /auth/faculty/me")).toHaveLength(0);
   });
 
   it("offers a reset when the temporary password has expired", async () => {

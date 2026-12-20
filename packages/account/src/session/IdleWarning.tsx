@@ -1,8 +1,6 @@
-import { IDLE_TIMEOUT_MS, IDLE_WARNING_MS } from "@cbpupsis/shared/auth";
+import { idleWarningMs, minutesText } from "@cbpupsis/shared/auth";
 import { ErrorAlert, formatTime, SubmitButton, useCountdown } from "@cbpupsis/ui";
 import { useEffect, useRef, type RefObject } from "react";
-
-const IDLE_MINUTES = (IDLE_TIMEOUT_MS - IDLE_WARNING_MS) / 60_000;
 
 /**
  * The five-minute warning before the idle sign-out (FR1). A modal: the page behind it is inert,
@@ -10,6 +8,7 @@ const IDLE_MINUTES = (IDLE_TIMEOUT_MS - IDLE_WARNING_MS) / 60_000;
  */
 export function IdleWarning({
   endsAt,
+  timeoutMs,
   staying,
   stayError,
   signingOut,
@@ -18,6 +17,8 @@ export function IdleWarning({
   onSignOut,
 }: {
   endsAt: number;
+  /** The session's whole idle timeout, to say how long it has been quiet. */
+  timeoutMs: number;
   staying: boolean;
   stayError: unknown;
   signingOut: boolean;
@@ -76,8 +77,8 @@ export function IdleWarning({
       >
         <h2 id="idle-title">Your session is about to end</h2>
         <p id="idle-description">
-          There has been no activity for {IDLE_MINUTES} minutes. For your security, you will be
-          signed out in{" "}
+          There has been no activity for {minutesText(timeoutMs - idleWarningMs(timeoutMs))}. For
+          your security, you will be signed out in{" "}
           <span className="idle-timer" role="timer" aria-label="Time left before sign-out">
             {formatTime(remaining)}
           </span>

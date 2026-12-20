@@ -341,6 +341,25 @@ describe("admin sign-in (US-103)", () => {
     expect(screen.getByRole("heading", { name: "Admin Portal" })).toBeInTheDocument();
   });
 
+  it("goes straight to the password change when the second factor says so, without another call", async () => {
+    const api = mockApi({
+      "POST /auth/admin/login": { status: 200, body: challenge(false) },
+      "POST /auth/admin/mfa/verify": {
+        status: 200,
+        body: { ...tokens, passwordChangeRequired: true },
+      },
+    });
+    const router = renderApp("/");
+
+    await submitPassword();
+    await enterCode();
+
+    expect(await screen.findByRole("heading", { name: "Choose your own password" })).toHaveFocus();
+    expect(screen.getByText(/Your account has a temporary password/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/change-password");
+    expect(api.called("GET /admin/me")).toHaveLength(0);
+  });
+
   it("offers a reset when the temporary password has expired", async () => {
     mockApi({
       "POST /auth/admin/login": {

@@ -1,7 +1,8 @@
 import type { ApiClient } from "../api/client";
+import { ApiError } from "../api/errors";
 import * as parse from "../api/parse";
 import type { components } from "../api/schema.gen";
-import type { Tokens } from "./session";
+import type { Session, Tokens } from "./session";
 
 export type Schemas = components["schemas"];
 
@@ -18,6 +19,21 @@ export interface MfaChallenge {
   methods: MfaMethod[];
 }
 
+/**
+ * What a token answer says about the session, beyond the tokens. Each is left out when the API
+ * does not send it, which an older one does not.
+ */
+export function parseSessionFacts(
+  body: Record<string, unknown>,
+): Pick<Tokens, "passwordChangeRequired" | "idleTimeoutSeconds"> {
+  return {
+    ...(body.passwordChangeRequired === true ? { passwordChangeRequired: true } : {}),
+    ...(body.idleTimeoutSeconds === undefined || body.idleTimeoutSeconds === null
+      ? {}
+      : { idleTimeoutSeconds: parse.positiveNumber(body.idleTimeoutSeconds) }),
+  };
+}
+
 export function parseTokens(data: unknown, role: Role): Tokens {
   const body = parse.record(data);
   // The role check is defense in depth: a token pair for another role must never start a
@@ -26,6 +42,7 @@ export function parseTokens(data: unknown, role: Role): Tokens {
   return {
     accessToken: parse.string(body.access_token),
     refreshToken: parse.string(body.refresh_token),
+    ...parseSessionFacts(body),
   };
 }
 
@@ -59,5 +76,29 @@ export function sessionEndpoints(client: ApiClient, role: Role) {
       const body: Schemas["RefreshRequest"] = { refresh_token: refreshToken };
       await client.request(`${base}/logout`, { body });
     },
+    /** Restart the API's idle clock and nothing else. The same path serves every role. */
+    async keepAlive(accessToken: string): Promise<void> {
+      await client.request("/auth/keep-alive", { accessToken });
+    },
   };
+}
+
+/**
+ * "Stay signed in": restart the API's idle clock. An API without the keep-alive route yet
+ * answers 404 before it looks at the session, so reading the account does the job there.
+ */
+export async function keepSessionAlive(
+  session: Session,
+  api: { keepAlive(accessToken: string): Promise<void>; me(accessToken: string): Promise<unknown> },
+): Promise<void> {
+  await session.authorized(async (accessToken) => {
+    try {
+      await api.keepAlive(accessToken);
+    } catch (error) {
+      if (!(error instanceof ApiError) || (error.status !== 404 && error.status !== 405)) {
+        throw error;
+      }
+      await api.me(accessToken);
+    }
+  });
 }

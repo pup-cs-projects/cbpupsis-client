@@ -1,5 +1,6 @@
 // What the student dashboard shows, shaped for the screen from GET /student/dashboard (see
 // api.ts). The API's own shapes live in @cbpupsis/shared/dashboard.
+import type { DashboardPanelErrors } from "@cbpupsis/shared/dashboard";
 
 /** The term the dashboard is showing. */
 export interface AcademicTerm {
@@ -41,6 +42,10 @@ export interface EmptyMessages {
   announcements: string;
   events: string;
   recentActivity: string;
+  /** Why there is no term; null when there is one or the API gave no reason. */
+  term: string | null;
+  /** Why there is no unit limit; null when there is one. */
+  unitLoad: string | null;
 }
 
 /** An administrative or financial hold, ready to show (AC-STU-001.2). */
@@ -76,4 +81,6 @@ export interface Dashboard {
   events: CalendarEvent[];
   recentActivity: ActivityItem[];
   emptyMessages: EmptyMessages;
+  /** The panels the API could not read, with its message for each. */
+  panelErrors: DashboardPanelErrors;
 }

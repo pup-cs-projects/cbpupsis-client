@@ -6,6 +6,8 @@ export {
   type DashboardEmptyStates,
   type DashboardEvent,
   type DashboardHold,
+  type DashboardPanel,
+  type DashboardPanelErrors,
   type DashboardStudent,
   type DashboardTerm,
   type StudentDashboard,

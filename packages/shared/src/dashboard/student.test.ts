@@ -155,7 +155,84 @@ describe("student dashboard api", () => {
       announcements: "No announcements at this time.",
       events: null,
       recentActivity: null,
+      currentTerm: null,
+      enrollment: null,
     });
+    // An API that reports no failed panels yet reads as none.
+    expect(result.panelErrors).toEqual({});
+  });
+
+  it("reads failed panels as unknown with the API's message, never as a default", async () => {
+    json(
+      dashboard({
+        student: null,
+        current_term: null,
+        holds: [],
+        standing: null,
+        enrollment: null,
+        announcements: null,
+        panel_errors: {
+          student: "Your details could not be loaded.",
+          current_term: "The term could not be loaded.",
+          holds: "Holds could not be loaded.",
+          standing: "Standing could not be loaded.",
+          announcements: "",
+          something_new: "Ignored.",
+        },
+      }),
+    );
+
+    const result = await api.me("tok");
+
+    expect(result.student).toEqual({
+      studentNumber: null,
+      name: null,
+      programme: null,
+      yearLevel: null,
+      enrollmentStatus: null,
+      avatarUrl: null,
+    });
+    expect(result.currentTerm).toBeNull();
+    // An empty list next to a holds error is not "no holds".
+    expect(result.holds).toBeNull();
+    expect(result.announcements).toEqual([]);
+    expect(result.panelErrors).toEqual({
+      student: "Your details could not be loaded.",
+      currentTerm: "The term could not be loaded.",
+      holds: "Holds could not be loaded.",
+      standing: "Standing could not be loaded.",
+      announcements: "This section could not be loaded.",
+    });
+  });
+
+  it("carries why there is no term and no unit load", async () => {
+    json(
+      dashboard({
+        current_term: null,
+        enrollment: { enrolled_units: "0.0", effective_ceiling: null, prescribed_load: null },
+        empty_states: {
+          announcements: null,
+          events: null,
+          recent_activity: null,
+          current_term: "No term is set up.",
+          enrollment: "No curriculum load on record.",
+        },
+      }),
+    );
+
+    await expect(api.me("tok")).resolves.toMatchObject({
+      currentTerm: null,
+      emptyStates: {
+        currentTerm: "No term is set up.",
+        enrollment: "No curriculum load on record.",
+      },
+    });
+  });
+
+  it("refuses a null list the API did not report as failed", async () => {
+    json(dashboard({ events: null }));
+
+    await expect(api.me("tok")).rejects.toMatchObject({ code: "INVALID_RESPONSE" });
   });
 
   it("fails at the boundary when the response drifts", async () => {
