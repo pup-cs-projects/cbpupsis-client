@@ -8,7 +8,7 @@ the academic calendar, fees, users, and reports.
 |                   |                                                                                                           |
 | ----------------- | --------------------------------------------------------------------------------------------------------- |
 | Requirements      | [SRS in cbpupsis-api](https://github.com/pup-cs-projects/cbpupsis-api/blob/dev/docs/project-specs/SRS.md) |
-| Board             | [CBPUPSIS Client](https://github.com/orgs/pup-cs-projects/projects/3)                                     |
+| Board             | [CBPUPSIS](https://github.com/orgs/pup-cs-projects/projects/4)                                            |
 | API               | [cbpupsis-api](https://github.com/pup-cs-projects/cbpupsis-api)                                           |
 | How to contribute | [CONTRIBUTING.md](CONTRIBUTING.md)                                                                        |
 

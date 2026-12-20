@@ -125,6 +125,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/keep-alive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Alive
+         * @description Restart the caller's idle clock, for any role.
+         *
+         *     Every authenticated request keeps the session alive; this one does nothing
+         *     else. A session already idle past the timeout cannot be revived: 401
+         *     ``AUTH_SESSION_EXPIRED``.
+         */
+        post: operations["keep_alive_api_v1_auth_keep_alive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/change-password": {
         parameters: {
             query?: never;
@@ -357,6 +381,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academic-calendar/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Current And Next Terms
+         * @description The current and next term's dates, periods, and holidays (US-ACAD-003).
+         *
+         *     Open to every signed-in role. Dates are Philippine dates; each end date is
+         *     inclusive through 23:59:59 Asia/Manila, and `startsAt`/`endsAt` give the UTC
+         *     instants.
+         */
+        get: operations["get_academic_calendar_terms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/student/login": {
         parameters: {
             query?: never;
@@ -459,7 +507,7 @@ export interface paths {
          * @description Update editable contact fields (phone, email, addresses).
          *
          *     Returns 403 PROFILE_FIELD_LOCKED if any locked master field is submitted.
-         *     Returns 422 VALIDATION_ERROR if phone or email format is invalid.
+         *     Returns 422 VALIDATION_ERROR if a field is unknown or its format is invalid.
          *     On success, includes a human-readable confirmation message.
          */
         patch: operations["update_student_profile"];
@@ -476,10 +524,14 @@ export interface paths {
         put?: never;
         /**
          * Upload Student Avatar
-         * @description Upload a JPEG or PNG profile picture after magic-byte and malware checks.
+         * @description Upload a JPEG or PNG profile picture, judged by its content, not its name.
          *
-         *     Returns 413 FILE_TOO_LARGE if file exceeds 5 MB.
-         *     Returns 415 UNSUPPORTED_MEDIA_TYPE if content is not JPEG/PNG or is malicious.
+         *     The picture is decoded and re-encoded in the same format, so EXIF, comments,
+         *     extra chunks, and trailing bytes are never stored or served.
+         *
+         *     Returns 413 FILE_TOO_LARGE if file exceeds 2 MB.
+         *     Returns 415 UNSUPPORTED_MEDIA_TYPE if content is not JPEG/PNG, does not
+         *     decode, or is malicious. Both name the accepted formats and the limit.
          *     On success, returns the avatar URL and a confirmation message.
          */
         post: operations["upload_student_avatar"];
@@ -526,7 +578,7 @@ export interface paths {
          * Create Emergency Contact
          * @description Create a new emergency contact while maintaining one primary contact.
          *
-         *     Returns 422 VALIDATION_ERROR if name, relationship, or phone format is invalid.
+         *     Returns 422 VALIDATION_ERROR if a field is unknown, missing, or invalid.
          *     On success, returns the created contact and a confirmation message.
          */
         post: operations["create_student_emergency_contact"];
@@ -560,7 +612,7 @@ export interface paths {
          * @description Update an emergency contact owned by the student.
          *
          *     Returns 404 RESOURCE_NOT_FOUND if not owned by the student.
-         *     Returns 422 VALIDATION_ERROR if phone, email, or address format is invalid.
+         *     Returns 422 VALIDATION_ERROR if a field is unknown or its format is invalid.
          *     On success, returns the updated contact and a confirmation message.
          */
         patch: operations["update_student_emergency_contact"];
@@ -619,51 +671,13 @@ export interface paths {
         };
         /**
          * Get Student Dashboard
-         * @description Return single aggregate dashboard for the authenticated student (US-101).
+         * @description Return the signed-in student's dashboard (US-STU-001).
+         *
+         *     The student is taken from the session, so there is no id to tamper with. A
+         *     panel that could not be read is named in ``panel_errors``; its value is null
+         *     or empty, never made up.
          */
         get: operations["get_student_dashboard"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/student/me/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Student Dashboard
-         * @description Alias for /dashboard serving caller's landing view (US-101).
-         */
-        get: operations["get_my_student_dashboard"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/student/{student_id}/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Student Dashboard By Id
-         * @description Return dashboard by student ID with strict ownership enforcement.
-         *
-         *     Enforces BR-AUTH-005 anti-probing rules.
-         */
-        get: operations["get_student_dashboard_by_id"];
         put?: never;
         post?: never;
         delete?: never;
@@ -857,6 +871,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/student/standing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Standing
+         * @description Return the signed-in student's stored academic standing without recomputing.
+         */
+        get: operations["get_student_academic_standing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/standing-appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Standing Appeals
+         * @description List the signed-in student's standing appeals, newest first.
+         */
+        get: operations["list_student_standing_appeals"];
+        put?: never;
+        /**
+         * Create Standing Appeal
+         * @description File an appeal against a non-Good Standing evaluation.
+         */
+        post: operations["create_student_standing_appeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/standing-appeals/{appealId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Standing Appeal
+         * @description Return one standing appeal owned by the signed-in student.
+         */
+        get: operations["get_student_standing_appeal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/grade-appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Grade Appeal
+         * @description File an appeal on the caller's own posted grade, with one evidence file.
+         */
+        post: operations["create_student_grade_appeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/grade-appeals/{appealId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Grade Appeal
+         * @description Read one of the caller's own grade appeals.
+         */
+        get: operations["get_student_grade_appeal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/petitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Petitions
+         * @description Every request the caller filed, from every form, newest first.
+         */
+        get: operations["list_student_petitions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/student/enrollment/waiver": {
         parameters: {
             query?: never;
@@ -981,6 +1119,34 @@ export interface paths {
         get: operations["get_student_add_drop_request"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Evaluations
+         * @description List your enrolled sections for the evaluation period, each with its
+         *     instructor and `evaluated` flag, plus the questions and the 1 to 5 scale.
+         */
+        get: operations["list_student_evaluations"];
+        put?: never;
+        /**
+         * Submit Evaluation
+         * @description Submit one anonymous evaluation for a section you are enrolled in.
+         *
+         *     The answers are stored without your id; only a separate "evaluated" mark
+         *     names you, and it holds no answers.
+         */
+        post: operations["submit_student_evaluation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1328,6 +1494,154 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/student/records-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Student Records Requests
+         * @description List records requests filed by the authenticated student.
+         */
+        get: operations["list_student_records_requests"];
+        put?: never;
+        /**
+         * Create Student Records Request
+         * @description File a transcript or honorable dismissal request (AC-FORM-005.1).
+         */
+        post: operations["create_student_records_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/records-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Student Records Request
+         * @description Read one records request owned by the authenticated student.
+         */
+        get: operations["get_student_records_request"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/records-requests/{requestId}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Student Records Document
+         * @description Download the issued transcript or honorable dismissal PDF (owner only).
+         */
+        get: operations["download_student_records_document"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/records/verify/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verify Public Record
+         * @description Verify an issued transcript or honorable dismissal without authentication.
+         */
+        get: operations["verify_public_record"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/shift-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Own Shift Requests
+         * @description List shift requests filed by the signed-in student.
+         */
+        get: operations["list_student_shift_requests"];
+        put?: never;
+        /**
+         * Create Shift Request
+         * @description File a new shift request in PENDING_RELEASE.
+         */
+        post: operations["create_student_shift_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/shift-requests/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shift Target Programs
+         * @description List active programs, other than the student's own, open as targets.
+         */
+        get: operations["list_student_shift_target_programs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/shift-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Own Shift Request
+         * @description Read one shift request owned by the signed-in student.
+         */
+        get: operations["get_student_shift_request"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/student/schedule/cor": {
         parameters: {
             query?: never;
@@ -1565,7 +1879,10 @@ export interface paths {
         };
         /**
          * List Sections
-         * @description List the sections assigned to you.
+         * @description List the sections assigned to you for one term (US-FAC-006).
+         *
+         *     Without `termId` the current term is used. Each row carries the course,
+         *     weekly meetings, capacity, and `enrolledCount` (enrolled students only).
          */
         get: operations["list_sections_api_v1_faculty_sections_get"];
         put?: never;
@@ -1648,6 +1965,30 @@ export interface paths {
          * @description Disclose course-scoped results and write the required audit row.
          */
         get: operations["section_student_record_api_v1_faculty_sections__section_id__roster__student_id__record_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/faculty/sections/{section_id}/evaluation-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Section Evaluation Results
+         * @description Anonymous evaluation results for one of your sections (US-FORM-001).
+         *
+         *     Totals per question and a shuffled comment list, never a student id. Below
+         *     `minimumResponses` answers, `insufficientResponses` is true and no ratings
+         *     or comments are returned.
+         */
+        get: operations["get_faculty_section_evaluation_results"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1805,6 +2146,66 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/faculty/grade-appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Grade Appeals
+         * @description List appeals on sections the caller is the faculty of record for.
+         */
+        get: operations["list_faculty_grade_appeals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/faculty/grade-appeals/{appealId}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Grade Appeal Evidence
+         * @description Download the evidence of an appeal the caller can already read.
+         */
+        get: operations["download_faculty_grade_appeal_evidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/faculty/grade-appeals/{appealId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Decide Grade Appeal
+         * @description Approve or reject a Pending Faculty appeal. Approval never changes the mark.
+         */
+        patch: operations["decide_faculty_grade_appeal"];
         trace?: never;
     };
     "/api/v1/faculty/incompletes": {
@@ -2067,6 +2468,206 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports/grade-distribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Grade Distribution Report
+         * @description Mark counts, mean, and pass rate per section of a course (AC-RPT-002.1).
+         */
+        get: operations["get_admin_grade_distribution_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/grade-distribution/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Grade Distribution Report
+         * @description The grade distribution as a CSV or PDF file (AC-RPT-002.4).
+         */
+        get: operations["export_admin_grade_distribution_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/standing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Standing Report
+         * @description Counts per standing tier by program and year level (AC-RPT-002.2).
+         */
+        get: operations["get_admin_standing_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/standing/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Standing Report
+         * @description The academic standing report as a CSV or PDF file (AC-RPT-002.4).
+         */
+        get: operations["export_admin_standing_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Retention Report
+         * @description An entry-year cohort's enrollment per later term (AC-RPT-002.3).
+         */
+        get: operations["get_admin_retention_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/retention/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Retention Report
+         * @description The retention report as a CSV or PDF file (AC-RPT-002.4).
+         */
+        get: operations["export_admin_retention_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Collections Report
+         * @description Collections for a term by program, totals only (AC-RPT-003.1).
+         */
+        get: operations["get_admin_collections_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/collections/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Collections Report
+         * @description The collections report as a CSV or PDF file (AC-RPT-003.3).
+         */
+        get: operations["export_admin_collections_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Revenue Report
+         * @description Collected amounts per term, program, and fee type (AC-RPT-003.2).
+         */
+        get: operations["get_admin_revenue_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/revenue/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Revenue Report
+         * @description The revenue report as a CSV or PDF file (AC-RPT-003.3).
+         */
+        get: operations["export_admin_revenue_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/overload-requests": {
         parameters: {
             query?: never;
@@ -2135,6 +2736,26 @@ export interface paths {
         patch: operations["decide_admin_add_drop_request"];
         trace?: never;
     };
+    "/api/v1/admin/fee-structures/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Fee Structure Options
+         * @description List academic terms and active programs for the fee structure form.
+         */
+        get: operations["get_admin_fee_structure_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/fee-structures/{term_id}": {
         parameters: {
             query?: never;
@@ -2197,6 +2818,116 @@ export interface paths {
          * @description Endorse or reject an Incomplete completion within the Dean's own college.
          */
         patch: operations["decide_admin_incomplete_completion"];
+        trace?: never;
+    };
+    "/api/v1/admin/academic-calendar/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Terms
+         * @description Every term's calendar, current first, then newest first. Any admin.
+         */
+        get: operations["list_admin_academic_calendar_terms"];
+        put?: never;
+        /**
+         * Create Term
+         * @description Save a new term's calendar. Dates are checked for order; one audit row.
+         */
+        post: operations["create_admin_academic_calendar_term"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/academic-calendar/terms/{term_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Term
+         * @description Replace a term's calendar. A period that already ended cannot change.
+         */
+        put: operations["update_admin_academic_calendar_term"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/academic-calendar/terms/{term_id}/extensions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extend Period
+         * @description Move an open period's end, for example after a class suspension.
+         *
+         *     The new end applies at once; the reason is kept in the audit trail.
+         */
+        post: operations["extend_admin_academic_calendar_period"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/standing-appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Standing Appeals
+         * @description List standing appeals scoped to Chair dept, Dean college, or all (Registrar).
+         */
+        get: operations["list_admin_standing_appeals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/standing-appeals/{appealId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Standing Appeal
+         * @description Read one in-scope standing appeal (anti-probing 404 outside scope).
+         */
+        get: operations["get_admin_standing_appeal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Decide Standing Appeal
+         * @description Grant or deny an in-scope standing appeal as a College Dean.
+         */
+        patch: operations["decide_admin_standing_appeal"];
         trace?: never;
     };
     "/api/v1/iam/permissions": {
@@ -2496,8 +3227,9 @@ export interface paths {
          * List Users
          * @description List user accounts, newest first. Requires ``ReadAllUser``.
          *
-         *     Both filters are tri-state: omitting one returns accounts in either state,
+         *     Every filter is optional: omitting one returns accounts in either state,
          *     which is what makes "everyone" and "only the unverified" the same endpoint.
+         *     Each row adds ``name``, ``institutional_id``, and ``role``.
          */
         get: operations["list_users_api_v1_admin_users_get"];
         put?: never;
@@ -2534,6 +3266,30 @@ export interface paths {
          *     inactive account.
          */
         post: operations["reissue_temporary_password_api_v1_admin_users__user_id__reissue_temporary_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Users
+         * @description Export every account the same filters list, as CSV. Requires ``ReadAllUser``.
+         *
+         *     Exactly the rows ``GET /admin/users`` returns for the same filters, in the
+         *     same order, without paging. Columns: ``name``, ``institutionalId``,
+         *     ``role``, ``status`` (``Active`` or ``Inactive``). Writes one audit row.
+         */
+        get: operations["export_users_api_v1_admin_users_export_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2754,6 +3510,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/superadmin/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Backups */
+        get: operations["list_backups_api_v1_superadmin_backups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/superadmin/backups/{backup_id}/restore-requests": {
         parameters: {
             query?: never;
@@ -2761,7 +3534,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Restore Status */
+        get: operations["restore_status_api_v1_superadmin_backups__backup_id__restore_requests_get"];
         put?: never;
         /** Request Restore */
         post: operations["request_restore_api_v1_superadmin_backups__backup_id__restore_requests_post"];
@@ -2782,6 +3556,71 @@ export interface paths {
         put?: never;
         /** Approve Restore */
         post: operations["approve_restore_api_v1_superadmin_backups__backup_id__restore_requests_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/superadmin/monitoring/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Summary
+         * @description Uptime (24 hours, 30 days), p90/p95 latency and 5xx rate (24 hours),
+         *     and the last health check. 503 ``SERVICE_UNAVAILABLE`` when CloudWatch
+         *     cannot be read: never empty numbers.
+         */
+        get: operations["get_summary_api_v1_superadmin_monitoring_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/superadmin/monitoring/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Errors
+         * @description Logged error responses (status 400 and up), newest first. Each entry has
+         *     `time`, `endpoint` (route template), `status`, `code`, `requestId`; no
+         *     personal data. 400 ``INVALID_INPUT`` when `from` is after `to`.
+         */
+        get: operations["list_errors_api_v1_superadmin_monitoring_errors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/superadmin/monitoring/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Alerts
+         * @description Firing alarms (`active`, for the banner) and alarms that fired and
+         *     cleared in the last 30 days (`recent`), newest first.
+         */
+        get: operations["list_alerts_api_v1_superadmin_monitoring_alerts_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2858,6 +3697,46 @@ export interface paths {
          *     Final approval records an external VPAA reference, not a credential.
          */
         patch: operations["decide_waiver_api_v1_admin_waiver_requests__waiverRequestId__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/shift-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shift Requests
+         * @description List shift requests within the caller's role and department/college scope.
+         */
+        get: operations["list_admin_shift_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shift-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Decide Shift Request
+         * @description Record a RELEASE, ACCEPT, APPLY, or REJECT decision on a shift request.
+         */
+        patch: operations["decide_admin_shift_request"];
         trace?: never;
     };
     "/api/v1/admin/catalog/courses": {
@@ -3049,6 +3928,131 @@ export interface paths {
         patch: operations["decide_admin_grade_correction"];
         trace?: never;
     };
+    "/api/v1/admin/grade-appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Grade Appeals
+         * @description Escalated appeals: Chair own department, Dean own college, Registrar all.
+         */
+        get: operations["list_admin_grade_appeals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/grade-appeals/{appealId}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Grade Appeal Evidence
+         * @description Download the evidence of an appeal the caller can already read.
+         */
+        get: operations["download_admin_grade_appeal_evidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/grade-appeals/{appealId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Decide Grade Appeal
+         * @description The Department Chair decides a Pending Chair appeal in their department.
+         */
+        patch: operations["decide_admin_grade_appeal"];
+        trace?: never;
+    };
+    "/api/v1/admin/evaluation-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Evaluation Results
+         * @description Anonymous results for sections in your scope.
+         *
+         *     `sectionId` narrows to one section (404 when outside your scope). Otherwise
+         *     one term's sections are listed: `termId`, else the term of the current
+         *     evaluation period, else the current term. Each item has totals per question
+         *     and shuffled comments, or `insufficientResponses: true` and neither.
+         */
+        get: operations["list_admin_evaluation_results"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/records-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Admin Records Requests
+         * @description List records requests filtered by the caller's Admin data scope.
+         */
+        get: operations["list_admin_records_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/records-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Decide Admin Records Request
+         * @description Issue (when cleared) or reject a records request (Registrar only).
+         */
+        patch: operations["decide_admin_records_request"];
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -3224,12 +4228,16 @@ export interface components {
             regular_enrollment_start?: string | null;
             /** Regular Enrollment End */
             regular_enrollment_end?: string | null;
+            /** Late Enrollment Start */
+            late_enrollment_start?: string | null;
             /** Late Enrollment End */
             late_enrollment_end?: string | null;
             /** Add Drop Deadline */
             add_drop_deadline?: string | null;
             /** Grade Submission Deadline */
             grade_submission_deadline?: string | null;
+            /** Final Exams Start */
+            final_exams_start?: string | null;
         };
         /**
          * AccountCreate
@@ -3512,6 +4520,59 @@ export interface components {
          */
         AdminPosition: "advisor" | "chairperson" | "dean" | "finance" | "registrar";
         /**
+         * AdminRecordsRequestRead
+         * @description Admin-facing records request with student scope fields.
+         */
+        AdminRecordsRequestRead: {
+            /**
+             * Requestid
+             * Format: uuid
+             */
+            requestId: string;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "TRANSCRIPT" | "HONORABLE_DISMISSAL";
+            /** Purpose */
+            purpose: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "PENDING_CLEARANCE" | "ISSUED" | "REJECTED";
+            /** Remarks */
+            remarks?: string | null;
+            /** Verificationcode */
+            verificationCode?: string | null;
+            /** Issuedat */
+            issuedAt?: string | null;
+            /** Decidedat */
+            decidedAt?: string | null;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Studentnumber */
+            studentNumber: string;
+            /** Studentname */
+            studentName: string;
+            /** Programcode */
+            programCode: string;
+            /** Department */
+            department: string;
+            /** College */
+            college?: string | null;
+            /** Decidedby */
+            decidedBy?: string | null;
+        };
+        /**
          * AdminSectionCreate
          * @description Payload to create a course section in the caller's department.
          */
@@ -3639,6 +4700,16 @@ export interface components {
              */
             token_type: string;
             /**
+             * Passwordchangerequired
+             * @description The account holds a temporary password; only POST /auth/change-password and the session routes are open to it.
+             */
+            passwordChangeRequired: boolean;
+            /**
+             * Idletimeoutseconds
+             * @description Seconds without a request after which the session ends.
+             */
+            idleTimeoutSeconds: number;
+            /**
              * Role
              * @default admin
              * @constant
@@ -3649,6 +4720,33 @@ export interface components {
             department_id?: string | null;
             /** College Id */
             college_id?: string | null;
+        };
+        /**
+         * AlertRead
+         * @description One period an alarm spent firing (AC-ADM-003.4, AC-ADM-003.5).
+         */
+        AlertRead: {
+            /** Name */
+            name: string;
+            /** State */
+            state: string;
+            /**
+             * Startedat
+             * Format: date-time
+             */
+            startedAt: string;
+            /** Endedat */
+            endedAt: string | null;
+        };
+        /**
+         * AlertsRead
+         * @description ``active`` drives the page banner; ``recent`` lists cleared alarms.
+         */
+        AlertsRead: {
+            /** Active */
+            active: components["schemas"]["AlertRead"][];
+            /** Recent */
+            recent: components["schemas"]["AlertRead"][];
         };
         /**
          * AnnouncementRead
@@ -3852,6 +4950,59 @@ export interface components {
              */
             message: string;
         };
+        /**
+         * BackupList
+         * @description Every backup still kept, newest first.
+         */
+        BackupList: {
+            /** Items */
+            items: components["schemas"]["BackupRead"][];
+            /** Total */
+            total: number;
+            /** Retentiondays */
+            retentionDays: number;
+        };
+        /**
+         * BackupRead
+         * @description One backup in the Superadmin's list (AC-ADM-001.1).
+         */
+        BackupRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Sizebytes */
+            sizeBytes: number;
+            /** Type */
+            type: string;
+            /** Checksumverified */
+            checksumVerified: boolean;
+            /** Status */
+            status: string;
+            /** Restorestatus */
+            restoreStatus?: ("pending" | "approved" | "running" | "succeeded" | "failed") | null;
+        };
+        /** Body_create_student_grade_appeal */
+        Body_create_student_grade_appeal: {
+            /**
+             * Sectionid
+             * Format: uuid
+             */
+            sectionId: string;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** File */
+            file: string;
+        };
         /** Body_file_faculty_grade_correction */
         Body_file_faculty_grade_correction: {
             /**
@@ -3878,10 +5029,16 @@ export interface components {
         Body_upload_student_avatar: {
             /**
              * File
-             * @description JPEG or PNG profile picture up to 5 MB
+             * @description JPEG or PNG profile picture up to 2 MB
              */
             file: string;
         };
+        /**
+         * CalendarPeriod
+         * @description Every period whose end an extension can move.
+         * @enum {string}
+         */
+        CalendarPeriod: "EARLY" | "REGULAR" | "LATE" | "ADD_DROP" | "GRADE_SUBMISSION";
         /**
          * CalendarTargetRead
          * @description One pinned academic term, with no Google calendar/event identifiers exposed.
@@ -4167,6 +5324,35 @@ export interface components {
             new_password: string;
         };
         /**
+         * ChangedPasswordTokenPair
+         * @description The replacement pair a password change returns.
+         */
+        ChangedPasswordTokenPair: {
+            /** Access Token */
+            access_token: string;
+            /** Refresh Token */
+            refresh_token: string;
+            /**
+             * Token Type
+             * @default bearer
+             */
+            token_type: string;
+            /**
+             * Passwordchangerequired
+             * @description The account holds a temporary password; only POST /auth/change-password and the session routes are open to it.
+             */
+            passwordChangeRequired: boolean;
+            /**
+             * Idletimeoutseconds
+             * @description Seconds without a request after which the session ends.
+             */
+            idleTimeoutSeconds: number;
+            /** Role */
+            role: string | null;
+            /** Expiresin */
+            expiresIn: number;
+        };
+        /**
          * Channel
          * @description Where a notification can be delivered.
          *
@@ -4176,6 +5362,97 @@ export interface components {
          * @enum {string}
          */
         Channel: "email" | "in_app";
+        /**
+         * CollectionFigures
+         * @description Collection totals of a program, or of the whole term (AC-RPT-003.1).
+         */
+        CollectionFigures: {
+            /**
+             * Assessed
+             * @example 3450.00
+             */
+            assessed: string;
+            /**
+             * Fhecovered
+             * @example 3450.00
+             */
+            fheCovered: string;
+            /**
+             * Collected
+             * @example 3450.00
+             */
+            collected: string;
+            /**
+             * Outstanding
+             * @example 3450.00
+             */
+            outstanding: string;
+            /**
+             * Collectionrate
+             * @description Collected as a percent of what students owe (assessed minus FHE covered), two decimals; null when nothing is owed.
+             * @example 64.49
+             */
+            collectionRate: string | null;
+        };
+        /**
+         * CollectionProgramRow
+         * @description One program's collection totals. No student identity.
+         */
+        CollectionProgramRow: {
+            /**
+             * Assessed
+             * @example 3450.00
+             */
+            assessed: string;
+            /**
+             * Fhecovered
+             * @example 3450.00
+             */
+            fheCovered: string;
+            /**
+             * Collected
+             * @example 3450.00
+             */
+            collected: string;
+            /**
+             * Outstanding
+             * @example 3450.00
+             */
+            outstanding: string;
+            /**
+             * Collectionrate
+             * @description Collected as a percent of what students owe (assessed minus FHE covered), two decimals; null when nothing is owed.
+             * @example 64.49
+             */
+            collectionRate: string | null;
+            /**
+             * Programid
+             * Format: uuid
+             */
+            programId: string;
+            /** Programcode */
+            programCode: string;
+            /** Programname */
+            programName: string;
+        };
+        /**
+         * CollectionsReportRead
+         * @description Collections for one term, by program (AC-RPT-003.1). Totals only.
+         */
+        CollectionsReportRead: {
+            /**
+             * Termid
+             * Format: uuid
+             */
+            termId: string;
+            /** Academicyear */
+            academicYear: string;
+            /** Semester */
+            semester: string;
+            /** Programs */
+            programs: components["schemas"]["CollectionProgramRow"][];
+            overall: components["schemas"]["CollectionFigures"];
+        };
         /**
          * ConnectionRead
          * @description Direct private/no-store status; no status/data wrapper or Google credentials.
@@ -4317,23 +5594,6 @@ export interface components {
             createdAt: string;
         };
         /**
-         * CourseSectionRead
-         * @description One course section assigned to the caller.
-         */
-        CourseSectionRead: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Section Name */
-            section_name: string;
-            /** Capacity */
-            capacity: number;
-            /** Status */
-            status: string;
-        };
-        /**
          * CourseSectionRosterRead
          * @description A filtered page of students in a section owned by the caller.
          */
@@ -4385,6 +5645,35 @@ export interface components {
              * @description Optional remarks accompanying the completion filing.
              */
             remarks?: string | null;
+        };
+        /**
+         * CreateStandingAppealRequest
+         * @description Student standing appeal submission body.
+         * @example {
+         *       "reason": "Medical absence during finals week with supporting records.",
+         *       "term": "2025-2026-First Semester"
+         *     }
+         */
+        CreateStandingAppealRequest: {
+            /**
+             * Term
+             * @description Academic term UUID or '<academicYear>-<semester>' label.
+             */
+            term: string;
+            /** Reason */
+            reason: string;
+            /** Details */
+            details?: string | null;
+            /** Supportingdocurl */
+            supportingDocUrl?: string | null;
+        };
+        /**
+         * CurrentCalendarRead
+         * @description The current and next term for any signed-in user.
+         */
+        CurrentCalendarRead: {
+            current: components["schemas"]["TermCalendarRead"] | null;
+            next: components["schemas"]["TermCalendarRead"] | null;
         };
         /** CurrentEnrollmentRead */
         CurrentEnrollmentRead: {
@@ -4504,6 +5793,19 @@ export interface components {
             courses?: components["schemas"]["CurriculumCourseItemRead"][];
         };
         /**
+         * DecideStandingAppealRequest
+         * @description College Dean decision payload on a standing appeal.
+         */
+        DecideStandingAppealRequest: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "GRANT" | "DENY";
+            /** Remarks */
+            remarks?: string | null;
+        };
+        /**
          * DeleteAccountRequest
          * @description Payload for deleting your own account.
          *
@@ -4557,6 +5859,30 @@ export interface components {
             isBlocking: boolean;
         };
         /**
+         * EmergencyContactCreate
+         * @description A new emergency contact. Email and address are optional.
+         */
+        EmergencyContactCreate: {
+            /** Name */
+            name: string;
+            /** Relationship */
+            relationship: string;
+            /**
+             * Phone
+             * @description +639XXXXXXXXX or 09XXXXXXXXX.
+             */
+            phone: string;
+            /** Email */
+            email?: string | null;
+            /** Address */
+            address?: string | null;
+            /**
+             * Isprimary
+             * @default false
+             */
+            isPrimary: boolean;
+        };
+        /**
          * EmergencyContactDetailRead
          * @description Full emergency contact returned on the dedicated contact edit endpoints.
          */
@@ -4604,8 +5930,31 @@ export interface components {
             isPrimary: boolean;
         };
         /**
+         * EmergencyContactUpdate
+         * @description Changes to an emergency contact. Send at least one field.
+         *
+         *     A null email or address clears it.
+         */
+        EmergencyContactUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Relationship */
+            relationship?: string | null;
+            /**
+             * Phone
+             * @description +639XXXXXXXXX or 09XXXXXXXXX.
+             */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Isprimary */
+            isPrimary?: boolean | null;
+        };
+        /**
          * EmptyStatesRead
-         * @description Explanatory empty states for zero-history panels.
+         * @description Why a panel that loaded has nothing to show; null when it has.
          */
         EmptyStatesRead: {
             /** Announcements */
@@ -4614,6 +5963,16 @@ export interface components {
             events?: string | null;
             /** Recent Activity */
             recent_activity?: string | null;
+            /**
+             * Current Term
+             * @description Set when no academic term exists.
+             */
+            current_term?: string | null;
+            /**
+             * Enrollment
+             * @description Set when there is no term or no prescribed load on record.
+             */
+            enrollment?: string | null;
         };
         /** EnrollmentEligibilityRead */
         EnrollmentEligibilityRead: {
@@ -4661,11 +6020,11 @@ export interface components {
             summerSubjectCap: number | null;
             /** Holds */
             holds?: components["schemas"]["EligibilityHoldRead"][];
-            academicPeriod: components["schemas"]["EnrollmentPeriodRead"];
+            academicPeriod: components["schemas"]["cbpupsis_shared__domains__enrollment__schemas__EnrollmentPeriodRead"];
             /** @description The student's enrollment for this term, or null when they have not submitted yet. When set, show the enrolled state, not the picker. */
             currentEnrollment?: components["schemas"]["CurrentEnrollmentRead"] | null;
             /** @description Window in which add and drop requests are accepted, or null when the term has no add and drop dates configured. */
-            addDropPeriod?: components["schemas"]["EnrollmentPeriodRead"] | null;
+            addDropPeriod?: components["schemas"]["cbpupsis_shared__domains__enrollment__schemas__EnrollmentPeriodRead"] | null;
             /** Reasons */
             reasons?: components["schemas"]["EnrollmentEligibilityReason"][];
         };
@@ -4676,21 +6035,29 @@ export interface components {
             /** Message */
             message: string;
         };
-        /** EnrollmentPeriodRead */
-        EnrollmentPeriodRead: {
+        /**
+         * EnrollmentPeriodInput
+         * @description One enrollment period; both dates are inclusive.
+         */
+        EnrollmentPeriodInput: {
+            type: components["schemas"]["EnrollmentPeriodType"];
             /**
              * Start
-             * Format: date-time
+             * Format: date
              */
             start: string;
             /**
              * End
-             * Format: date-time
+             * Format: date
              */
             end: string;
-            /** Isopen */
-            isOpen: boolean;
         };
+        /**
+         * EnrollmentPeriodType
+         * @description The three enrollment periods, in the order they must run.
+         * @enum {string}
+         */
+        EnrollmentPeriodType: "EARLY" | "REGULAR" | "LATE";
         /**
          * EnrollmentReportRead
          * @description Enrollment report counts by group and total.
@@ -4770,12 +6137,12 @@ export interface components {
         EnrollmentSummaryRead: {
             /** Enrolled Units */
             enrolled_units: string;
+            /** Prescribed Load */
+            prescribed_load: string | null;
             /** Effective Ceiling */
-            effective_ceiling: string;
+            effective_ceiling: string | null;
             /** Unit Ceiling */
             unit_ceiling?: string | null;
-            /** Prescribed Load */
-            prescribed_load: string;
             /**
              * Approved Overload Units
              * @default 0
@@ -4796,6 +6163,143 @@ export interface components {
              * @default /api/v1/student/schedule
              */
             schedule_url: string;
+        };
+        /**
+         * ErrorEntryRead
+         * @description One logged error response (AC-ADM-003.2). Holds no personal data.
+         */
+        ErrorEntryRead: {
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            /** Endpoint */
+            endpoint: string;
+            /** Status */
+            status: number;
+            /** Code */
+            code: string | null;
+            /** Requestid */
+            requestId: string | null;
+        };
+        /** ErrorPage */
+        ErrorPage: {
+            /** Items */
+            items: components["schemas"]["ErrorEntryRead"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /**
+         * EvaluableSection
+         * @description One enrolled section of the period's term (AC-FORM-001.1).
+         */
+        EvaluableSection: {
+            /**
+             * Sectionid
+             * Format: uuid
+             */
+            sectionId: string;
+            /** Sectionname */
+            sectionName: string;
+            /** Coursecode */
+            courseCode?: string | null;
+            /** Coursetitle */
+            courseTitle?: string | null;
+            /** Instructorname */
+            instructorName?: string | null;
+            /** Evaluated */
+            evaluated: boolean;
+        };
+        /**
+         * EvaluationPeriodRead
+         * @description The evaluation period that applies to the listed sections.
+         */
+        EvaluationPeriodRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Academictermid
+             * Format: uuid
+             */
+            academicTermId: string;
+            /**
+             * Opensat
+             * Format: date-time
+             */
+            opensAt: string;
+            /**
+             * Closesat
+             * Format: date-time
+             */
+            closesAt: string;
+            /** Isopen */
+            isOpen: boolean;
+        };
+        /**
+         * EvaluationQuestion
+         * @description One question of the form; ``ratings`` in a submission are keyed by ``id``.
+         */
+        EvaluationQuestion: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /** EvaluationResultPage */
+        EvaluationResultPage: {
+            /** Items */
+            items: components["schemas"]["SectionEvaluationResult"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /**
+         * EvaluationSubmit
+         * @description One evaluation: a rating for every question and an optional comment.
+         */
+        EvaluationSubmit: {
+            /**
+             * Sectionid
+             * Format: uuid
+             */
+            sectionId: string;
+            /**
+             * Ratings
+             * @description A rating from 1 to 5 for every question id, and nothing else.
+             */
+            ratings: {
+                [key: string]: number;
+            };
+            /** Comment */
+            comment?: string | null;
+        };
+        /**
+         * EvaluationSubmitted
+         * @description Accepted (AC-FORM-001.2). No answer id is returned to the student.
+         */
+        EvaluationSubmitted: {
+            /**
+             * Sectionid
+             * Format: uuid
+             */
+            sectionId: string;
+            /**
+             * Evaluated
+             * @default true
+             * @constant
+             */
+            evaluated: true;
         };
         /**
          * FacultyCourseAttemptRead
@@ -4838,6 +6342,16 @@ export interface components {
              * @default bearer
              */
             token_type: string;
+            /**
+             * Passwordchangerequired
+             * @description The account holds a temporary password; only POST /auth/change-password and the session routes are open to it.
+             */
+            passwordChangeRequired: boolean;
+            /**
+             * Idletimeoutseconds
+             * @description Seconds without a request after which the session ends.
+             */
+            idleTimeoutSeconds: number;
             /**
              * Role
              * @default faculty
@@ -4930,6 +6444,72 @@ export interface components {
             message?: string | null;
         };
         /**
+         * FacultySectionListItem
+         * @description One row of the faculty home page section list (US-FAC-006).
+         */
+        FacultySectionListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Coursecode */
+            courseCode: string;
+            /** Coursetitle */
+            courseTitle: string;
+            /** Sectionname */
+            sectionName: string;
+            /**
+             * Termid
+             * Format: uuid
+             */
+            termId: string;
+            /** Meetings */
+            meetings?: components["schemas"]["FacultySectionMeetingRead"][];
+            /** Capacity */
+            capacity: number;
+            /**
+             * Enrolledcount
+             * @description Students enrolled in the section; dropped and withdrawn excluded.
+             */
+            enrolledCount: number;
+            /** Status */
+            status: string;
+            /**
+             * Section Name
+             * @description Deprecated: same as sectionName, kept for older clients.
+             */
+            readonly section_name: string;
+        };
+        /**
+         * FacultySectionMeetingRead
+         * @description One weekly meeting of a section on the faculty home page.
+         */
+        FacultySectionMeetingRead: {
+            /**
+             * Day
+             * @description Meeting day; Monday=0 and Sunday=6.
+             */
+            day: number;
+            /**
+             * Start
+             * Format: time
+             * @description Meeting start time in Asia/Manila.
+             */
+            start: string;
+            /**
+             * End
+             * Format: time
+             * @description Meeting end time in Asia/Manila.
+             */
+            end: string;
+            /**
+             * Room
+             * @description Assigned room, or null when unassigned.
+             */
+            room: string | null;
+        };
+        /**
          * FacultySessionRead
          * @description The signed-in faculty member, as returned by ``/auth/faculty/me``.
          */
@@ -4999,6 +6579,16 @@ export interface components {
              */
             token_type: string;
             /**
+             * Passwordchangerequired
+             * @description The account holds a temporary password; only POST /auth/change-password and the session routes are open to it.
+             */
+            passwordChangeRequired: boolean;
+            /**
+             * Idletimeoutseconds
+             * @description Seconds without a request after which the session ends.
+             */
+            idleTimeoutSeconds: number;
+            /**
              * Role
              * @default faculty
              * @constant
@@ -5006,6 +6596,25 @@ export interface components {
             role: "faculty";
             /** Expires In */
             expires_in: number;
+        };
+        /** FeeStructureOptionsRead */
+        FeeStructureOptionsRead: {
+            /** Terms */
+            terms?: components["schemas"]["FeeStructureTermOption"][];
+            /** Programs */
+            programs?: components["schemas"]["FeeStructureProgramOption"][];
+        };
+        /** FeeStructureProgramOption */
+        FeeStructureProgramOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
         };
         /** FeeStructureRead */
         FeeStructureRead: {
@@ -5068,6 +6677,22 @@ export interface components {
             subsidyCoveredFees?: string[];
             /** Installments */
             installments?: components["schemas"]["InstallmentItem"][];
+        };
+        /** FeeStructureTermOption */
+        FeeStructureTermOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Academicyear */
+            academicYear: string;
+            /** Semester */
+            semester: string;
+            /** Iscurrent */
+            isCurrent: boolean;
+            /** Hasfeestructure */
+            hasFeeStructure: boolean;
         };
         /**
          * FinalizeGradesRead
@@ -5134,6 +6759,217 @@ export interface components {
             message: string;
         };
         /**
+         * GradeAppealDecision
+         * @description ``APPROVE`` or ``REJECT``. A rejection needs nonblank remarks.
+         */
+        GradeAppealDecision: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "APPROVE" | "REJECT";
+            /** Remarks */
+            remarks?: string | null;
+        };
+        /**
+         * GradeAppealDecisionRead
+         * @description The decided appeal plus what the decider must do next, if anything.
+         */
+        GradeAppealDecisionRead: {
+            /**
+             * Appealid
+             * Format: uuid
+             */
+            appealId: string;
+            /**
+             * Sectionid
+             * Format: uuid
+             */
+            sectionId: string;
+            /** Academictermid */
+            academicTermId?: string | null;
+            /** Coursecode */
+            courseCode?: string | null;
+            /** Coursetitle */
+            courseTitle?: string | null;
+            /** Sectionname */
+            sectionName?: string | null;
+            /** Postedmark */
+            postedMark: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PENDING_FACULTY" | "PENDING_CHAIR" | "APPROVED" | "REJECTED";
+            /** Remarks */
+            remarks?: string | null;
+            /** Decidedat */
+            decidedAt?: string | null;
+            /** Escalatedat */
+            escalatedAt?: string | null;
+            /**
+             * Filedat
+             * Format: date-time
+             */
+            filedAt: string;
+            /** Evidencecontenttype */
+            evidenceContentType: string;
+            /** Evidencesize */
+            evidenceSize: number;
+            /**
+             * Correctionofentryrequired
+             * @default false
+             */
+            correctionOfEntryRequired: boolean;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /** Studentnumber */
+            studentNumber?: string | null;
+            /** Studentname */
+            studentName?: string | null;
+            /** Department */
+            department?: string | null;
+            /** College */
+            college?: string | null;
+            /** Notice */
+            notice?: string | null;
+        };
+        /** GradeAppealPage */
+        GradeAppealPage: {
+            /** Items */
+            items: components["schemas"]["GradeAppealReviewRead"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /**
+         * GradeAppealRead
+         * @description One appeal as its student sees it. No reviewer name or id.
+         */
+        GradeAppealRead: {
+            /**
+             * Appealid
+             * Format: uuid
+             */
+            appealId: string;
+            /**
+             * Sectionid
+             * Format: uuid
+             */
+            sectionId: string;
+            /** Academictermid */
+            academicTermId?: string | null;
+            /** Coursecode */
+            courseCode?: string | null;
+            /** Coursetitle */
+            courseTitle?: string | null;
+            /** Sectionname */
+            sectionName?: string | null;
+            /** Postedmark */
+            postedMark: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PENDING_FACULTY" | "PENDING_CHAIR" | "APPROVED" | "REJECTED";
+            /** Remarks */
+            remarks?: string | null;
+            /** Decidedat */
+            decidedAt?: string | null;
+            /** Escalatedat */
+            escalatedAt?: string | null;
+            /**
+             * Filedat
+             * Format: date-time
+             */
+            filedAt: string;
+            /** Evidencecontenttype */
+            evidenceContentType: string;
+            /** Evidencesize */
+            evidenceSize: number;
+            /**
+             * Correctionofentryrequired
+             * @default false
+             */
+            correctionOfEntryRequired: boolean;
+        };
+        /**
+         * GradeAppealReviewRead
+         * @description One appeal as its faculty member or an in-scope admin sees it.
+         */
+        GradeAppealReviewRead: {
+            /**
+             * Appealid
+             * Format: uuid
+             */
+            appealId: string;
+            /**
+             * Sectionid
+             * Format: uuid
+             */
+            sectionId: string;
+            /** Academictermid */
+            academicTermId?: string | null;
+            /** Coursecode */
+            courseCode?: string | null;
+            /** Coursetitle */
+            courseTitle?: string | null;
+            /** Sectionname */
+            sectionName?: string | null;
+            /** Postedmark */
+            postedMark: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PENDING_FACULTY" | "PENDING_CHAIR" | "APPROVED" | "REJECTED";
+            /** Remarks */
+            remarks?: string | null;
+            /** Decidedat */
+            decidedAt?: string | null;
+            /** Escalatedat */
+            escalatedAt?: string | null;
+            /**
+             * Filedat
+             * Format: date-time
+             */
+            filedAt: string;
+            /** Evidencecontenttype */
+            evidenceContentType: string;
+            /** Evidencesize */
+            evidenceSize: number;
+            /**
+             * Correctionofentryrequired
+             * @default false
+             */
+            correctionOfEntryRequired: boolean;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /** Studentnumber */
+            studentNumber?: string | null;
+            /** Studentname */
+            studentName?: string | null;
+            /** Department */
+            department?: string | null;
+            /** College */
+            college?: string | null;
+        };
+        /**
          * GradeCourse
          * @description One posted course attempt; draft marks are excluded.
          */
@@ -5150,6 +6986,12 @@ export interface components {
              * @description Course-enrollment ID for this attempt.
              */
             enrollment_id: string;
+            /**
+             * Section Id
+             * Format: uuid
+             * @description Section the attempt was graded in; a grade appeal is filed against this section.
+             */
+            section_id: string;
             /**
              * Code
              * @description Catalog course code.
@@ -5220,6 +7062,72 @@ export interface components {
             passed: boolean;
         };
         /**
+         * GradeDistributionReportRead
+         * @description Grade distribution of one course in one term, per section (AC-RPT-002.1).
+         */
+        GradeDistributionReportRead: {
+            /**
+             * Termid
+             * Format: uuid
+             */
+            termId: string;
+            /**
+             * Courseid
+             * Format: uuid
+             */
+            courseId: string;
+            /** Coursecode */
+            courseCode: string;
+            /** Coursetitle */
+            courseTitle: string;
+            /** Marks */
+            marks: string[];
+            /** Sections */
+            sections: components["schemas"]["GradeDistributionSection"][];
+        };
+        /**
+         * GradeDistributionSection
+         * @description One section's mark counts. Groups under 5 students show no numbers.
+         */
+        GradeDistributionSection: {
+            /**
+             * Sectionid
+             * Format: uuid
+             */
+            sectionId: string;
+            /** Sectionname */
+            sectionName: string;
+            /**
+             * Count
+             * @description Students with a finalized mark; null when suppressed.
+             */
+            count: number | null;
+            /**
+             * Suppressed
+             * @description True when the section has fewer than 5 students ("fewer than 5").
+             */
+            suppressed: boolean;
+            /**
+             * Counts
+             * @description Students per mark (1.00 to 5.00, INC, W, PASS, FAIL).
+             */
+            counts: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Mean
+             * @description Mean of the numeric marks (1.00 to 5.00), two decimals.
+             * @example 2.55
+             */
+            mean: string | null;
+            /**
+             * Passrate
+             * @description Percent of graded students who passed (1.00 to 3.00 or PASS); INC and W count in the denominator. Two decimals.
+             * @example 57.14
+             */
+            passRate: string | null;
+        };
+        /**
          * GradeDraftItemInput
          * @description One student's draft mark input; validated in the service layer.
          * @example {
@@ -5265,6 +7173,12 @@ export interface components {
              * @example Draft mark
              */
             remarks?: string | null;
+            /**
+             * Completiondeadline
+             * @description Optional INC completion deadline (Manila date) chosen by the faculty, from today up to the one-year limit. Omit to use the limit.
+             * @example 2027-05-31
+             */
+            completionDeadline?: string | null;
         };
         /**
          * GradeStatus
@@ -5373,6 +7287,26 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
+         * HealthSummaryRead
+         * @description AC-ADM-003.1. Ratios are 0 to 1; a percentile is null only with no traffic.
+         */
+        HealthSummaryRead: {
+            /** Uptime24H */
+            uptime24h: number;
+            /** Uptime30D */
+            uptime30d: number;
+            /** P90Ms */
+            p90Ms: number | null;
+            /** P95Ms */
+            p95Ms: number | null;
+            /** Errorrate5Xx */
+            errorRate5xx: number;
+            /** Requestcount24H */
+            requestCount24h: number;
+            /** Lasthealthcheckat */
+            lastHealthCheckAt: string | null;
+        };
+        /**
          * HoldRead
          * @description A student administrative or financial hold.
          */
@@ -5402,6 +7336,33 @@ export interface components {
             blocks_enrollment: boolean;
             /** Blocks */
             blocks?: string[];
+        };
+        /**
+         * HolidayInput
+         * @description One holiday; ``end`` is null for a single day.
+         */
+        HolidayInput: {
+            /** Name */
+            name: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** End */
+            end?: string | null;
+        };
+        /** HolidayRead */
+        HolidayRead: {
+            /** Name */
+            name: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** End */
+            end: string | null;
         };
         /**
          * IncompleteCompletionDecisionRequest
@@ -5969,10 +7930,10 @@ export interface components {
             /** Offset */
             offset: number;
         };
-        /** Page[CourseSectionRead] */
-        Page_CourseSectionRead_: {
+        /** Page[FacultySectionListItem] */
+        Page_FacultySectionListItem_: {
             /** Items */
-            items: components["schemas"]["CourseSectionRead"][];
+            items: components["schemas"]["FacultySectionListItem"][];
             /** Total */
             total: number;
             /** Limit */
@@ -6068,10 +8029,10 @@ export interface components {
             /** Offset */
             offset: number;
         };
-        /** Page[UserRead] */
-        Page_UserRead_: {
+        /** Page[UserListItem] */
+        Page_UserListItem_: {
             /** Items */
-            items: components["schemas"]["UserRead"][];
+            items: components["schemas"]["UserListItem"][];
             /** Total */
             total: number;
             /** Limit */
@@ -6120,22 +8081,8 @@ export interface components {
             /** Checkouturl */
             checkoutUrl: string;
         };
-        /** PaymentRead */
-        PaymentRead: {
-            /**
-             * Date
-             * Format: date-time
-             */
-            date: string;
-            /** Amount */
-            amount: string;
-            /** Reference */
-            reference: string;
-            /** Status */
-            status: string;
-        };
-        /** PaymentStatusRead */
-        PaymentStatusRead: {
+        /** PaymentDetailRead */
+        PaymentDetailRead: {
             /**
              * Paymentid
              * Format: uuid
@@ -6154,6 +8101,8 @@ export interface components {
             gatewayReference?: string | null;
             /** Receiptnumber */
             receiptNumber?: string | null;
+            /** Failurereason */
+            failureReason?: string | null;
             /** Paidat */
             paidAt?: string | null;
             /**
@@ -6161,6 +8110,37 @@ export interface components {
              * Format: date-time
              */
             createdAt: string;
+        };
+        /** PaymentRead */
+        PaymentRead: {
+            /**
+             * Date
+             * Format: date-time
+             */
+            date: string;
+            /** Amount */
+            amount: string;
+            /** Reference */
+            reference: string;
+            /** Status */
+            status: string;
+        };
+        /**
+         * PeriodExtensionWrite
+         * @description Move an open period's end date, for example after a typhoon suspension.
+         */
+        PeriodExtensionWrite: {
+            period: components["schemas"]["CalendarPeriod"];
+            /**
+             * Newend
+             * Format: date
+             */
+            newEnd: string;
+            /**
+             * Reason
+             * @description Why the period is extended. Must not be blank.
+             */
+            reason: string;
         };
         /**
          * PermissionCreate
@@ -6198,6 +8178,45 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * PetitionItem
+         * @description One filed request. No reviewer name or id, by design (AC-FORM-003.3).
+         */
+        PetitionItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Subject */
+            subject: string;
+            /**
+             * Filedat
+             * Format: date-time
+             */
+            filedAt: string;
+            /** Status */
+            status: string;
+            /** Step */
+            step?: string | null;
+            /** Decidedat */
+            decidedAt?: string | null;
+            /** Remarks */
+            remarks?: string | null;
+        };
+        /** PetitionPage */
+        PetitionPage: {
+            /** Items */
+            items: components["schemas"]["PetitionItem"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
         };
         /**
          * PolicyCreate
@@ -6257,12 +8276,129 @@ export interface components {
             /** Tuitionperunit */
             tuitionPerUnit: string;
         };
+        /**
+         * QuestionResult
+         * @description Totals for one question: how many answers gave each rating.
+         */
+        QuestionResult: {
+            /** Questionid */
+            questionId: string;
+            /** Text */
+            text: string;
+            /**
+             * Counts
+             * @description Answers per rating, keyed "1" to "5"; every key is present.
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /** Average */
+            average: number;
+        };
+        /** RatingScale */
+        RatingScale: {
+            /**
+             * Min
+             * @default 1
+             */
+            min: number;
+            /**
+             * Max
+             * @default 5
+             */
+            max: number;
+        };
         /** RecordIdentity */
         RecordIdentity: {
             /** Student Number */
             student_number: string;
             /** Full Name */
             full_name: string;
+        };
+        /**
+         * RecordsRequestCreate
+         * @description Payload to file a student transcript or honorable dismissal request.
+         */
+        RecordsRequestCreate: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "TRANSCRIPT" | "HONORABLE_DISMISSAL";
+            /** Purpose */
+            purpose: string;
+        };
+        /**
+         * RecordsRequestDecision
+         * @description Registrar decision payload for issuing or rejecting a records request.
+         */
+        RecordsRequestDecision: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "ISSUE" | "REJECT";
+            /** Remarks */
+            remarks?: string | null;
+        };
+        /**
+         * RecordsRequestRead
+         * @description Student-facing records request representation.
+         */
+        RecordsRequestRead: {
+            /**
+             * Requestid
+             * Format: uuid
+             */
+            requestId: string;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "TRANSCRIPT" | "HONORABLE_DISMISSAL";
+            /** Purpose */
+            purpose: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "PENDING_CLEARANCE" | "ISSUED" | "REJECTED";
+            /** Remarks */
+            remarks?: string | null;
+            /** Verificationcode */
+            verificationCode?: string | null;
+            /** Issuedat */
+            issuedAt?: string | null;
+            /** Decidedat */
+            decidedAt?: string | null;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+        };
+        /**
+         * RecordsVerificationRead
+         * @description Public verification: only document type, student name, and issue date.
+         */
+        RecordsVerificationRead: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "TRANSCRIPT" | "HONORABLE_DISMISSAL";
+            /** Studentname */
+            studentName: string;
+            /**
+             * Issuedat
+             * Format: date-time
+             */
+            issuedAt: string;
         };
         /**
          * RefreshRequest
@@ -6324,6 +8460,15 @@ export interface components {
              */
             valid: boolean;
         };
+        /** RestoreProgress */
+        RestoreProgress: {
+            /** Percent */
+            percent: number;
+            /** Startedat */
+            startedAt?: string | null;
+            /** Completedat */
+            completedAt?: string | null;
+        };
         /** RestoreRequestRead */
         RestoreRequestRead: {
             /**
@@ -6345,6 +8490,140 @@ export interface components {
              * Format: date-time
              */
             requested_at: string;
+        };
+        /**
+         * RestoreStatusRead
+         * @description A backup's restore request and its progress (AC-ADM-001.6).
+         */
+        RestoreStatusRead: {
+            /**
+             * Backupid
+             * Format: uuid
+             */
+            backupId: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "running" | "succeeded" | "failed";
+            /**
+             * Requestedby
+             * Format: uuid
+             */
+            requestedBy: string;
+            /** Approvedby */
+            approvedBy: string | null;
+            /**
+             * Requestedat
+             * Format: date-time
+             */
+            requestedAt: string;
+            progress: components["schemas"]["RestoreProgress"];
+            /** Checksumverified */
+            checksumVerified: boolean;
+            /** Errorcode */
+            errorCode?: string | null;
+            /** Target */
+            target?: string | null;
+        };
+        /**
+         * RetentionReportRead
+         * @description Retention of an entry-year cohort (AC-RPT-002.3).
+         */
+        RetentionReportRead: {
+            /** Entryyear */
+            entryYear: number;
+            /** Cohortsize */
+            cohortSize: number | null;
+            /** Suppressed */
+            suppressed: boolean;
+            /** Terms */
+            terms: components["schemas"]["RetentionTermRow"][];
+            /** Shifted */
+            shifted: number | null;
+            /** Dropped */
+            dropped: number | null;
+            /** Graduated */
+            graduated: number | null;
+        };
+        /**
+         * RetentionTermRow
+         * @description How many of the cohort are enrolled in one term.
+         */
+        RetentionTermRow: {
+            /**
+             * Termid
+             * Format: uuid
+             */
+            termId: string;
+            /** Academicyear */
+            academicYear: string;
+            /** Semester */
+            semester: string;
+            /**
+             * Enrolled
+             * @description Null when the cohort is suppressed.
+             */
+            enrolled: number | null;
+        };
+        /**
+         * RevenueReportRead
+         * @description Collected amounts per term, program, and fee type over a term range.
+         */
+        RevenueReportRead: {
+            /**
+             * Fromtermid
+             * Format: uuid
+             */
+            fromTermId: string;
+            /**
+             * Totermid
+             * Format: uuid
+             */
+            toTermId: string;
+            /** Feetypes */
+            feeTypes: string[];
+            /** Rows */
+            rows: components["schemas"]["RevenueRow"][];
+            /**
+             * Collected
+             * @example 3450.00
+             */
+            collected: string;
+        };
+        /**
+         * RevenueRow
+         * @description Collected amount for one term, program, and fee type (AC-RPT-003.2).
+         */
+        RevenueRow: {
+            /**
+             * Termid
+             * Format: uuid
+             */
+            termId: string;
+            /** Academicyear */
+            academicYear: string;
+            /** Semester */
+            semester: string;
+            /**
+             * Programid
+             * Format: uuid
+             */
+            programId: string;
+            /** Programcode */
+            programCode: string;
+            /** Programname */
+            programName: string;
+            /**
+             * Feetype
+             * @description TUITION, REGISTRATION, LAB, MISC, LATE_PENALTY, or OTHER.
+             */
+            feeType: string;
+            /**
+             * Collected
+             * @example 3450.00
+             */
+            collected: string;
         };
         /**
          * RosterEntryRead
@@ -6610,6 +8889,46 @@ export interface components {
             appeal_available: boolean;
         };
         /**
+         * SectionEvaluationResult
+         * @description Anonymous results for one section (AC-FORM-001.5, AC-FORM-001.8).
+         *
+         *     Below ``minimumResponses`` answers, ``insufficientResponses`` is true and
+         *     ``questions`` and ``comments`` are empty.
+         */
+        SectionEvaluationResult: {
+            /**
+             * Sectionid
+             * Format: uuid
+             */
+            sectionId: string;
+            /** Sectionname */
+            sectionName: string;
+            /**
+             * Academictermid
+             * Format: uuid
+             */
+            academicTermId: string;
+            /** Coursecode */
+            courseCode?: string | null;
+            /** Coursetitle */
+            courseTitle?: string | null;
+            /** Instructorname */
+            instructorName?: string | null;
+            /** Responsecount */
+            responseCount: number;
+            /** Minimumresponses */
+            minimumResponses: number;
+            /** Insufficientresponses */
+            insufficientResponses: boolean;
+            /** Questions */
+            questions: components["schemas"]["QuestionResult"][];
+            /**
+             * Comments
+             * @description Shuffled on every read; never named.
+             */
+            comments: string[];
+        };
+        /**
          * SectionGradeEntryRead
          * @description One enrolled student's grade row for a section.
          */
@@ -6763,6 +9082,155 @@ export interface components {
             scheduleType: string;
         };
         /**
+         * ShiftRequestCreate
+         * @description Payload to file a program shift request.
+         */
+        ShiftRequestCreate: {
+            /** Targetprogramcode */
+            targetProgramCode: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * ShiftRequestDecision
+         * @description Payload to record a release, acceptance, application, or rejection.
+         */
+        ShiftRequestDecision: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "RELEASE" | "ACCEPT" | "APPLY" | "REJECT";
+            /** Remarks */
+            remarks?: string | null;
+        };
+        /**
+         * ShiftRequestRead
+         * @description Canonical representation of a student shift request.
+         */
+        ShiftRequestRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Requestid
+             * Format: uuid
+             */
+            requestId: string;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /** Studentnumber */
+            studentNumber?: string | null;
+            /** Studentname */
+            studentName?: string | null;
+            /**
+             * Currentprogramid
+             * Format: uuid
+             */
+            currentProgramId: string;
+            /** Currentprogramcode */
+            currentProgramCode?: string | null;
+            /** Currentprogramname */
+            currentProgramName?: string | null;
+            /** Currentdepartment */
+            currentDepartment?: string | null;
+            /** Currentcollege */
+            currentCollege?: string | null;
+            /**
+             * Targetprogramid
+             * Format: uuid
+             */
+            targetProgramId: string;
+            /** Targetprogramcode */
+            targetProgramCode?: string | null;
+            /** Targetprogramname */
+            targetProgramName?: string | null;
+            /** Targetdepartment */
+            targetDepartment?: string | null;
+            /** Targetcollege */
+            targetCollege?: string | null;
+            /** Previouscurriculumid */
+            previousCurriculumId?: string | null;
+            /** Targetcurriculumid */
+            targetCurriculumId?: string | null;
+            /** Effectivetermid */
+            effectiveTermId?: string | null;
+            /** Reason */
+            reason: string;
+            /** State */
+            state: string;
+            /** Remarks */
+            remarks?: string | null;
+            /** Releasedby */
+            releasedBy?: string | null;
+            /** Releasedat */
+            releasedAt?: string | null;
+            /** Releaseremarks */
+            releaseRemarks?: string | null;
+            /** Acceptedby */
+            acceptedBy?: string | null;
+            /** Acceptedat */
+            acceptedAt?: string | null;
+            /** Acceptanceremarks */
+            acceptanceRemarks?: string | null;
+            /** Appliedby */
+            appliedBy?: string | null;
+            /** Appliedat */
+            appliedAt?: string | null;
+            /** Applyremarks */
+            applyRemarks?: string | null;
+            /** Rejectedby */
+            rejectedBy?: string | null;
+            /** Rejectedat */
+            rejectedAt?: string | null;
+            /** Rejectedstep */
+            rejectedStep?: string | null;
+            /** Rejectionremarks */
+            rejectionRemarks?: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /**
+             * Updatedat
+             * Format: date-time
+             */
+            updatedAt: string;
+        };
+        /**
+         * ShiftTargetProgramRead
+         * @description An active program the signed-in student may name as a shift target.
+         */
+        ShiftTargetProgramRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Code
+             * @description Program code to send as targetProgramCode.
+             */
+            code: string;
+            /** Name */
+            name: string;
+            /** Department */
+            department: string;
+            /**
+             * College
+             * @description Owning college, or null when not recorded.
+             */
+            college?: string | null;
+        };
+        /**
          * SignInAttemptRead
          * @description One recorded sign-in attempt from any role's sign-in flow.
          */
@@ -6790,16 +9258,144 @@ export interface components {
             created_at: string;
         };
         /**
+         * StandingAppealRead
+         * @description Standing appeal representation for student and admin views.
+         */
+        StandingAppealRead: {
+            /**
+             * Appealid
+             * Format: uuid
+             */
+            appealId: string;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /**
+             * Academictermid
+             * Format: uuid
+             */
+            academicTermId: string;
+            /** Term */
+            term: string;
+            /** Currentstanding */
+            currentStanding: string;
+            /** Reason */
+            reason: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "PENDING_REVIEW" | "GRANTED" | "DENIED";
+            /** Remarks */
+            remarks?: string | null;
+            /** Reviewedby */
+            reviewedBy?: string | null;
+            /** Resolvedat */
+            resolvedAt?: string | null;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Studentnumber */
+            studentNumber?: string | null;
+            /** Studentname */
+            studentName?: string | null;
+            /** Programcode */
+            programCode?: string | null;
+            /** Department */
+            department?: string | null;
+            /** College */
+            college?: string | null;
+        };
+        /**
+         * StandingRead
+         * @description Stored academic standing response returned to the signed-in student.
+         */
+        StandingRead: {
+            /** Standing */
+            standing: string;
+            /** Unitreduction */
+            unitReduction: number;
+            /** Deficiencypercentage */
+            deficiencyPercentage?: string | null;
+            /** Computedat */
+            computedAt?: string | null;
+            /** Consequence */
+            consequence: string;
+            /**
+             * Appealavailable
+             * @description True when the standing is restricting (Warning Level 2 or worse), no appeal for its term is open, and none was granted.
+             * @default false
+             */
+            appealAvailable: boolean;
+            /** Academictermid */
+            academicTermId?: string | null;
+            /** Term */
+            term?: string | null;
+        };
+        /**
+         * StandingReportRead
+         * @description Stored academic standing counts for a term, in the caller's scope.
+         */
+        StandingReportRead: {
+            /**
+             * Termid
+             * Format: uuid
+             */
+            termId: string;
+            /** Programcode */
+            programCode: string | null;
+            /** Tiers */
+            tiers: string[];
+            /** Rows */
+            rows: components["schemas"]["StandingReportRow"][];
+        };
+        /**
+         * StandingReportRow
+         * @description Standing tier counts for one program and year level (AC-RPT-002.2).
+         */
+        StandingReportRow: {
+            /** Programcode */
+            programCode: string;
+            /** Programname */
+            programName: string;
+            /** Yearlevel */
+            yearLevel: number;
+            /**
+             * Count
+             * @description Students in the group; null if suppressed.
+             */
+            count: number | null;
+            /** Suppressed */
+            suppressed: boolean;
+            /**
+             * Tiers
+             * @description Students per tier: GOOD_STANDING, WARNING_L1, WARNING_L2, PROBATION, COLLEGE_DROPPING, UNIVERSITY_DISMISSAL. Null when suppressed.
+             */
+            tiers: {
+                [key: string]: number;
+            } | null;
+        };
+        /**
          * StudentDashboardData
          * @description Aggregated sections of the student landing dashboard.
+         *
+         *     A section that could not be read is null, or an empty list for the list
+         *     panels whose emptiness claims nothing, and is named in ``panel_errors``.
          */
         StudentDashboardData: {
-            student: components["schemas"]["StudentIdentityRead"];
-            current_term: components["schemas"]["AcademicTermRead"];
-            /** Holds */
-            holds?: components["schemas"]["HoldRead"][];
-            standing: components["schemas"]["ScholasticStandingRead"];
-            enrollment: components["schemas"]["EnrollmentSummaryRead"];
+            student: components["schemas"]["StudentIdentityRead"] | null;
+            current_term: components["schemas"]["AcademicTermRead"] | null;
+            /**
+             * Holds
+             * @description Null when the holds could not be read, never an empty list.
+             */
+            holds: components["schemas"]["HoldRead"][] | null;
+            standing: components["schemas"]["ScholasticStandingRead"] | null;
+            enrollment: components["schemas"]["EnrollmentSummaryRead"] | null;
             /** Periods */
             periods?: components["schemas"]["AcademicPeriodRead"][];
             /** Announcements */
@@ -6809,6 +9405,13 @@ export interface components {
             /** Recent Activity */
             recent_activity?: components["schemas"]["StudentRecentActivityRead"][];
             empty_states: components["schemas"]["EmptyStatesRead"];
+            /**
+             * Panel Errors
+             * @description Panel name to plain message, only for panels that failed.
+             */
+            panel_errors?: {
+                [key: string]: string;
+            };
         };
         /**
          * StudentDashboardResponse
@@ -6873,6 +9476,21 @@ export interface components {
             courses?: components["schemas"]["StudentDegreeCourseProgressRead"][];
         };
         /**
+         * StudentEvaluationList
+         * @description The caller's sections for the current evaluation period.
+         *
+         *     ``period`` is the open period, else the next one, else the last one; null
+         *     when none is configured, and then ``sections`` is empty.
+         */
+        StudentEvaluationList: {
+            period: components["schemas"]["EvaluationPeriodRead"] | null;
+            /** Questions */
+            questions: components["schemas"]["EvaluationQuestion"][];
+            scale?: components["schemas"]["RatingScale"];
+            /** Sections */
+            sections: components["schemas"]["EvaluableSection"][];
+        };
+        /**
          * StudentIdentityRead
          * @description The authenticated student's identity block.
          */
@@ -6882,9 +9500,9 @@ export interface components {
             /** Name */
             name: string;
             /** Programme */
-            programme: string;
+            programme?: string | null;
             /** Year Level */
-            year_level: number;
+            year_level?: number | null;
             /** Enrollment Status */
             enrollment_status: string;
             /** Avatar Url */
@@ -6932,6 +9550,26 @@ export interface components {
             emergencyContacts: components["schemas"]["EmergencyContactSummaryRead"][];
             /** Message */
             message?: string | null;
+        };
+        /**
+         * StudentProfileUpdate
+         * @description The contact fields a student may change. Send at least one.
+         *
+         *     Any other name is 422 VALIDATION_ERROR, and a locked field is 403
+         *     PROFILE_FIELD_LOCKED; both name the field.
+         */
+        StudentProfileUpdate: {
+            /**
+             * Phone
+             * @description +639XXXXXXXXX or 09XXXXXXXXX.
+             */
+            phone?: string | null;
+            /** Emailaddress */
+            emailAddress?: string | null;
+            /** Permanentaddress */
+            permanentAddress?: string | null;
+            /** Currentaddress */
+            currentAddress?: string | null;
         };
         /**
          * StudentRecentActivityRead
@@ -6985,6 +9623,16 @@ export interface components {
              * @default bearer
              */
             token_type: string;
+            /**
+             * Passwordchangerequired
+             * @description The account holds a temporary password; only POST /auth/change-password and the session routes are open to it.
+             */
+            passwordChangeRequired: boolean;
+            /**
+             * Idletimeoutseconds
+             * @description Seconds without a request after which the session ends.
+             */
+            idleTimeoutSeconds: number;
             /**
              * Role
              * @default student
@@ -7083,11 +9731,123 @@ export interface components {
              */
             token_type: string;
             /**
+             * Passwordchangerequired
+             * @description The account holds a temporary password; only POST /auth/change-password and the session routes are open to it.
+             */
+            passwordChangeRequired: boolean;
+            /**
+             * Idletimeoutseconds
+             * @description Seconds without a request after which the session ends.
+             */
+            idleTimeoutSeconds: number;
+            /**
              * Role
              * @default superadmin
              * @constant
              */
             role: "superadmin";
+        };
+        /** TermCalendarList */
+        TermCalendarList: {
+            /** Items */
+            items: components["schemas"]["TermCalendarRead"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * TermCalendarRead
+         * @description One term's calendar, as every reader and the Registrar see it.
+         */
+        TermCalendarRead: {
+            /**
+             * Termid
+             * Format: uuid
+             */
+            termId: string;
+            /** Academicyear */
+            academicYear: string;
+            /** Semester */
+            semester: string;
+            /** Iscurrent */
+            isCurrent: boolean;
+            /**
+             * Termstart
+             * Format: date
+             */
+            termStart: string;
+            /**
+             * Termend
+             * Format: date
+             */
+            termEnd: string;
+            /** Finalexamsstart */
+            finalExamsStart: string | null;
+            /** Enrollmentperiods */
+            enrollmentPeriods: components["schemas"]["cbpupsis_shared__domains__academic_calendar__schemas__EnrollmentPeriodRead"][];
+            /** Adddropdeadline */
+            addDropDeadline: string | null;
+            /** Adddropdeadlineat */
+            addDropDeadlineAt: string | null;
+            /** Gradesubmissiondeadline */
+            gradeSubmissionDeadline: string | null;
+            /** Gradesubmissiondeadlineat */
+            gradeSubmissionDeadlineAt: string | null;
+            /** Holidays */
+            holidays?: components["schemas"]["HolidayRead"][];
+        };
+        /**
+         * TermCalendarWrite
+         * @description A whole term calendar, sent on create (POST) and on edit (PUT).
+         */
+        TermCalendarWrite: {
+            /**
+             * Academicyear
+             * @example 2026-2027
+             */
+            academicYear: string;
+            /**
+             * Semester
+             * @example FIRST
+             */
+            semester: string;
+            /**
+             * Iscurrent
+             * @description Mark this the current term; every other term is unmarked.
+             * @default false
+             */
+            isCurrent: boolean;
+            /**
+             * Termstart
+             * Format: date
+             */
+            termStart: string;
+            /**
+             * Termend
+             * Format: date
+             */
+            termEnd: string;
+            /**
+             * Finalexamsstart
+             * Format: date
+             */
+            finalExamsStart: string;
+            /**
+             * Enrollmentperiods
+             * @description REGULAR is required; EARLY and LATE are optional.
+             */
+            enrollmentPeriods: components["schemas"]["EnrollmentPeriodInput"][];
+            /**
+             * Adddropdeadline
+             * Format: date
+             */
+            addDropDeadline: string;
+            /**
+             * Gradesubmissiondeadline
+             * Format: date
+             */
+            gradeSubmissionDeadline: string;
+            /** Holidays */
+            holidays?: components["schemas"]["HolidayInput"][];
         };
         /** TermRead */
         TermRead: {
@@ -7131,21 +9891,6 @@ export interface components {
              * @example first
              */
             semester?: string | null;
-        };
-        /**
-         * TokenPair
-         * @description An access/refresh token pair, as returned by login and refresh.
-         */
-        TokenPair: {
-            /** Access Token */
-            access_token: string;
-            /** Refresh Token */
-            refresh_token: string;
-            /**
-             * Token Type
-             * @default bearer
-             */
-            token_type: string;
         };
         /** TotpConfirmRequest */
         TotpConfirmRequest: {
@@ -7283,6 +10028,69 @@ export interface components {
             /** User Ids */
             user_ids: string[];
         };
+        /**
+         * UserListItem
+         * @description One row of ``GET /admin/users``: an account with its role and identity.
+         *
+         *     ``name`` is the profile's first and last name (falling back to
+         *     ``full_name``), ``institutional_id`` the student number or employee id,
+         *     and ``role`` the most privileged role group the account belongs to. Each is
+         *     ``null`` for an account that has none (an operator-script account).
+         */
+        UserListItem: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Full Name */
+            full_name?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email Verified At */
+            email_verified_at?: string | null;
+            /** Onboarding Completed At */
+            onboarding_completed_at?: string | null;
+            /** Display Name */
+            display_name?: string | null;
+            /** Bio */
+            bio?: string | null;
+            /** Avatar Url */
+            avatar_url?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            /** Locale */
+            locale?: string | null;
+            /** Phone Number */
+            phone_number?: string | null;
+            /** Group */
+            group?: string | null;
+            /** Permissions */
+            permissions?: string[];
+            /** Page Permissions */
+            page_permissions?: string[];
+            /** Name */
+            name?: string | null;
+            /** Institutional Id */
+            institutional_id?: string | null;
+            role?: components["schemas"]["UserListRole"] | null;
+        };
+        /**
+         * UserListRole
+         * @description The role a row of the user list carries, and the values its filter takes.
+         * @enum {string}
+         */
+        UserListRole: "STUDENT" | "FACULTY" | "ADMIN" | "SUPERADMIN";
         /**
          * UserRead
          * @description A user as returned by the API.
@@ -7488,6 +10296,8 @@ export interface components {
              * Format: date-time
              */
             createdAt: string;
+            /** Decidedat */
+            decidedAt?: string | null;
         };
         /** WebAuthnEnrollmentConfirmRequest */
         WebAuthnEnrollmentConfirmRequest: {
@@ -7546,6 +10356,47 @@ export interface components {
             value: string | number | null;
             /** Editable */
             editable: boolean;
+        };
+        /** EnrollmentPeriodRead */
+        cbpupsis_shared__domains__academic_calendar__schemas__EnrollmentPeriodRead: {
+            type: components["schemas"]["EnrollmentPeriodType"];
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Startsat
+             * Format: date-time
+             */
+            startsAt: string;
+            /**
+             * Endsat
+             * Format: date-time
+             */
+            endsAt: string;
+            /** Isopen */
+            isOpen: boolean;
+        };
+        /** EnrollmentPeriodRead */
+        cbpupsis_shared__domains__enrollment__schemas__EnrollmentPeriodRead: {
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Isopen */
+            isOpen: boolean;
         };
     };
     responses: never;
@@ -7704,6 +10555,24 @@ export interface operations {
             };
         };
     };
+    keep_alive_api_v1_auth_keep_alive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     change_password_api_v1_auth_change_password_post: {
         parameters: {
             query?: never;
@@ -7723,7 +10592,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TokenPair"];
+                    "application/json": components["schemas"]["ChangedPasswordTokenPair"];
                 };
             };
             /** @description Validation Error */
@@ -8011,6 +10880,26 @@ export interface operations {
             };
         };
     };
+    get_academic_calendar_terms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentCalendarRead"];
+                };
+            };
+        };
+    };
     student_login: {
         parameters: {
             query?: never;
@@ -8148,6 +11037,20 @@ export interface operations {
                     "application/json": components["schemas"]["StudentProfileRead"];
                 };
             };
+            /** @description AUTH_SESSION_EXPIRED: no live student session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong role (AUTH_INSUFFICIENT_ROLE) or missing permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     update_student_profile: {
@@ -8157,11 +11060,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["StudentProfileUpdate"];
             };
         };
         responses: {
@@ -8173,6 +11074,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StudentProfileRead"];
                 };
+            };
+            /** @description AUTH_SESSION_EXPIRED: no live student session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong role (AUTH_INSUFFICIENT_ROLE) or missing permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -8207,6 +11122,20 @@ export interface operations {
                     "application/json": components["schemas"]["AvatarUploadRead"];
                 };
             };
+            /** @description AUTH_SESSION_EXPIRED: no live student session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong role (AUTH_INSUFFICIENT_ROLE) or missing permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -8239,6 +11168,20 @@ export interface operations {
                     "image/jpeg": unknown;
                     "image/png": unknown;
                 };
+            };
+            /** @description AUTH_SESSION_EXPIRED: no live student session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong role (AUTH_INSUFFICIENT_ROLE) or missing permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Avatar not found. */
             404: {
@@ -8276,6 +11219,20 @@ export interface operations {
                     "application/json": components["schemas"]["EmergencyContactDetailRead"][];
                 };
             };
+            /** @description AUTH_SESSION_EXPIRED: no live student session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong role (AUTH_INSUFFICIENT_ROLE) or missing permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     create_student_emergency_contact: {
@@ -8285,11 +11242,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["EmergencyContactCreate"];
             };
         };
         responses: {
@@ -8301,6 +11256,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EmergencyContactDetailRead"];
                 };
+            };
+            /** @description AUTH_SESSION_EXPIRED: no live student session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong role (AUTH_INSUFFICIENT_ROLE) or missing permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -8331,6 +11300,20 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description AUTH_SESSION_EXPIRED: no live student session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong role (AUTH_INSUFFICIENT_ROLE) or missing permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -8351,11 +11334,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["EmergencyContactUpdate"];
             };
         };
         responses: {
@@ -8367,6 +11348,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EmergencyContactDetailRead"];
                 };
+            };
+            /** @description AUTH_SESSION_EXPIRED: no live student session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong role (AUTH_INSUFFICIENT_ROLE) or missing permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -8564,82 +11559,6 @@ export interface operations {
             };
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudentDashboardResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_my_student_dashboard: {
-        parameters: {
-            query?: {
-                /** @description Target semester name */
-                semester?: string | null;
-                /** @description Target academic year (YYYY-YYYY) */
-                year?: string | null;
-                announcementLimit?: number;
-                eventLimit?: number;
-                activityLimit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudentDashboardResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_student_dashboard_by_id: {
-        parameters: {
-            query?: {
-                /** @description Target semester name */
-                semester?: string | null;
-                /** @description Target academic year (YYYY-YYYY) */
-                year?: string | null;
-                announcementLimit?: number;
-                eventLimit?: number;
-                activityLimit?: number;
-            };
-            header?: never;
-            path: {
-                student_id: string;
-            };
             cookie?: never;
         };
         requestBody?: never;
@@ -8998,6 +11917,388 @@ export interface operations {
             };
         };
     };
+    get_student_academic_standing: {
+        parameters: {
+            query?: {
+                studentId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingRead"];
+                };
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ReadAcademicStanding permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when probing another student's standing. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_student_standing_appeals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingAppealRead"][];
+                };
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ReadStandingAppeal permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_student_standing_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStandingAppealRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingAppealRead"];
+                };
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateStandingAppeal permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when term does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ACAD_APPEAL_NOT_ALLOWED for Good Standing or Warning Level 1, or ACAD_APPEAL_ALREADY_OPEN when an open appeal already exists for the term. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_student_standing_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingAppealRead"];
+                };
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ReadStandingAppeal permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when missing or owned by another student. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_student_grade_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_create_student_grade_appeal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeAppealRead"];
+                };
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateGradeAppeal permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: no posted grade of the caller's, or another student's appeal. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description GRADE_APPEAL_ALREADY_OPEN with appealId of the open appeal. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description FILE_TOO_LARGE: the file is over 5 MB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description UNSUPPORTED_MEDIA_TYPE: the content is not a PDF, JPEG, or PNG (the file name and declared type are ignored). */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VALIDATION_ERROR: empty reason (field: reason). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_student_grade_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeAppealRead"];
+                };
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateGradeAppeal permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: no posted grade of the caller's, or another student's appeal. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_student_petitions: {
+        parameters: {
+            query?: {
+                /** @description ADD_DROP, OVERLOAD, WAIVER, GRADE_APPEAL, or STANDING_APPEAL. */
+                kind?: string | null;
+                /** @description SUBMITTED, PENDING_REVIEW, APPROVED, or REJECTED. */
+                status?: string | null;
+                /** @description 1 to 50. */
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PetitionPage"];
+                };
+            };
+            /** @description INVALID_INPUT: unknown kind or status, or limit outside 1 to 50. Returns field and, for kind and status, allowed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ReadOwnPetition permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_student_waiver_requests: {
         parameters: {
             query?: never;
@@ -9155,7 +12456,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The first failed enrollment check. Codes, in order: ENROLL_PERIOD_CLOSED, ENROLL_FINANCIAL_HOLD, ENROLL_HOLD_ACTIVE, ENROLL_STANDING_BLOCKED, ENROLL_UNIT_CEILING_EXCEEDED, ENROLL_OVERLOAD_CAP_EXCEEDED, ENROLL_SUMMER_SUBJECT_LIMIT, ENROLL_SCHEDULE_CONFLICT, ENROLL_PREREQUISITE_NOT_MET, ENROLL_THIRD_YEAR_GATE, ENROLL_PE_SEQUENCE, ENROLL_WAIVER_PENDING, ENROLL_ACADEMIC_DATA_UNAVAILABLE, ENROLL_DUPLICATE_COURSE, ENROLL_ASSESSMENT_UNAVAILABLE and ENROLL_SECTION_FULL. No enrollment or seat is written. */
+            /** @description The first failed enrollment check. Codes, in order: ENROLL_PERIOD_CLOSED, ENROLL_FINANCIAL_HOLD, ENROLL_HOLD_ACTIVE, ENROLL_STANDING_BLOCKED, ENROLL_UNIT_CEILING_EXCEEDED, ENROLL_OVERLOAD_CAP_EXCEEDED, ENROLL_SUMMER_SUBJECT_LIMIT, ENROLL_SCHEDULE_CONFLICT, ENROLL_PREREQUISITE_NOT_MET, ENROLL_THIRD_YEAR_GATE, ENROLL_PE_SEQUENCE, ENROLL_WAIVER_PENDING, ENROLL_ACADEMIC_DATA_UNAVAILABLE, ENROLL_DUPLICATE_COURSE, ENROLL_TRANSFERRED_OUT, ENROLL_ASSESSMENT_UNAVAILABLE and ENROLL_SECTION_FULL. No enrollment or seat is written. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9356,6 +12657,101 @@ export interface operations {
             };
             /** @description Resource not found. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_student_evaluations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentEvaluationList"];
+                };
+            };
+            /** @description AUTH_SESSION_EXPIRED or AUTH_MFA_REQUIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing CreateFacultyEvaluation permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submit_student_evaluation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationSubmit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationSubmitted"];
+                };
+            };
+            /** @description AUTH_SESSION_EXPIRED or AUTH_MFA_REQUIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description EVALUATION_PERIOD_CLOSED with `opensAt` and `closesAt`, or a missing permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: not enrolled in the section. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description EVALUATION_ALREADY_SUBMITTED for this section. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9836,7 +13232,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaymentStatusRead"];
+                    "application/json": components["schemas"]["PaymentDetailRead"];
                 };
             };
             /** @description A live student session is required. */
@@ -9928,7 +13324,6 @@ export interface operations {
             query?: never;
             header?: {
                 "x-callback-token"?: string | null;
-                "webhook-id"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9948,6 +13343,438 @@ export interface operations {
             };
             /** @description WEBHOOK_SIGNATURE_INVALID */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_student_records_requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordsRequestRead"][];
+                };
+            };
+            /** @description A live authenticated student session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateRecordsRequest permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when missing or outside caller ownership. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_student_records_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordsRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordsRequestRead"];
+                };
+            };
+            /** @description A live authenticated student session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateRecordsRequest permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when missing or outside caller ownership. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_student_records_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordsRequestRead"];
+                };
+            };
+            /** @description A live authenticated student session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateRecordsRequest permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when missing or outside caller ownership. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_student_records_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Issued official PDF document. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description A live authenticated student session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateRecordsRequest permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when missing or outside caller ownership. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RECORDS_DOCUMENT_NOT_ISSUED if not yet issued. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_public_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordsVerificationRead"];
+                };
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown or invalid verification code. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description rate_limited: too many verification checks per IP. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_student_shift_requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftRequestRead"][];
+                };
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateShiftRequest permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_student_shift_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftRequestRead"];
+                };
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateShiftRequest permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when the target program is unknown. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SHIFT_HOLD_OPEN (with details.holds) or SHIFT_REQUEST_ALREADY_OPEN. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_student_shift_target_programs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftTargetProgramRead"][];
+                };
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateShiftRequest permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_student_shift_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftRequestRead"];
+                };
+            };
+            /** @description A live student bearer session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CreateShiftRequest permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when the request does not exist or belongs to another student. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10503,6 +14330,7 @@ export interface operations {
     list_sections_api_v1_faculty_sections_get: {
         parameters: {
             query?: {
+                termId?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -10518,8 +14346,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_CourseSectionRead_"];
+                    "application/json": components["schemas"]["Page_FacultySectionListItem_"];
                 };
+            };
+            /** @description RESOURCE_NOT_FOUND for an unknown termId. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -10653,6 +14488,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FacultyStudentRecordRead"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_faculty_section_evaluation_results: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionEvaluationResult"];
+                };
+            };
+            /** @description RESOURCE_NOT_FOUND for a section not assigned to you. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -11132,6 +15005,167 @@ export interface operations {
             };
         };
     };
+    list_faculty_grade_appeals: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeAppealPage"];
+                };
+            };
+            /** @description AUTH_SESSION_EXPIRED or AUTH_MFA_REQUIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE or missing DecideGradeAppeal. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_faculty_grade_appeal_evidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The evidence file the student uploaded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                };
+            };
+            /** @description AUTH_SESSION_EXPIRED or AUTH_MFA_REQUIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE or missing DecideGradeAppeal. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: missing, or on a section the caller does not teach. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_faculty_grade_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeAppealDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeAppealDecisionRead"];
+                };
+            };
+            /** @description AUTH_SESSION_EXPIRED or AUTH_MFA_REQUIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE or missing DecideGradeAppeal. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: missing, or on a section the caller does not teach. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description REQUEST_ALREADY_DECIDED: decided or already escalated. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECISION_REMARKS_REQUIRED: rejection without remarks. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_faculty_incompletes: {
         parameters: {
             query?: {
@@ -11601,6 +15635,537 @@ export interface operations {
             };
         };
     };
+    get_admin_grade_distribution_report: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+                courseId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeDistributionReportRead"];
+                };
+            };
+            /** @description INVALID_INPUT: a missing or malformed query value. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: Finance and other roles. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term, course, or program. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_admin_grade_distribution_report: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+                courseId?: string | null;
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description INVALID_INPUT: a missing or malformed query value. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: Finance and other roles. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term, course, or program. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_standing_report: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+                programCode?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingReportRead"];
+                };
+            };
+            /** @description INVALID_INPUT: a missing or malformed query value. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: Finance and other roles. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term, course, or program. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_admin_standing_report: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+                programCode?: string | null;
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description INVALID_INPUT: a missing or malformed query value. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: Finance and other roles. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term, course, or program. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_retention_report: {
+        parameters: {
+            query?: {
+                entryYear?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionReportRead"];
+                };
+            };
+            /** @description INVALID_INPUT: a missing or malformed query value. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: Finance and other roles. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term, course, or program. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_admin_retention_report: {
+        parameters: {
+            query?: {
+                entryYear?: string | null;
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description INVALID_INPUT: a missing or malformed query value. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: Finance and other roles. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term, course, or program. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_collections_report: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionsReportRead"];
+                };
+            };
+            /** @description INVALID_INPUT: a malformed id, or fromTermId after toTermId. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: every role but Finance. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_admin_collections_report: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description INVALID_INPUT: a malformed id, or fromTermId after toTermId. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: every role but Finance. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_revenue_report: {
+        parameters: {
+            query?: {
+                fromTermId?: string | null;
+                toTermId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueReportRead"];
+                };
+            };
+            /** @description INVALID_INPUT: a malformed id, or fromTermId after toTermId. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: every role but Finance. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_admin_revenue_report: {
+        parameters: {
+            query?: {
+                fromTermId?: string | null;
+                toTermId?: string | null;
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description INVALID_INPUT: a malformed id, or fromTermId after toTermId. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: every role but Finance. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_admin_overload_requests: {
         parameters: {
             query?: never;
@@ -11760,6 +16325,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_admin_fee_structure_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructureOptionsRead"];
+                };
             };
         };
     };
@@ -11929,6 +16514,326 @@ export interface operations {
                 content?: never;
             };
             /** @description DECISION_REMARKS_REQUIRED when rejecting without remarks. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_admin_academic_calendar_terms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermCalendarList"];
+                };
+            };
+        };
+    };
+    create_admin_academic_calendar_term: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermCalendarWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermCalendarRead"];
+                };
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: the caller is not the Registrar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CALENDAR_PERIOD_CLOSED: a period that already ended would change. CALENDAR_TERM_ALREADY_EXISTS: the year and semester are taken. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CALENDAR_DATES_OUT_OF_ORDER: `details.fields` names the two dates. VALIDATION_ERROR: a blank reason or a missing REGULAR period. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_admin_academic_calendar_term: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermCalendarWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermCalendarRead"];
+                };
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: the caller is not the Registrar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CALENDAR_PERIOD_CLOSED: a period that already ended would change. CALENDAR_TERM_ALREADY_EXISTS: the year and semester are taken. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CALENDAR_DATES_OUT_OF_ORDER: `details.fields` names the two dates. VALIDATION_ERROR: a blank reason or a missing REGULAR period. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    extend_admin_academic_calendar_period: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodExtensionWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermCalendarRead"];
+                };
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: the caller is not the Registrar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: unknown term. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CALENDAR_PERIOD_CLOSED: a period that already ended would change. CALENDAR_TERM_ALREADY_EXISTS: the year and semester are taken. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CALENDAR_DATES_OUT_OF_ORDER: `details.fields` names the two dates. VALIDATION_ERROR: a blank reason or a missing REGULAR period. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_admin_standing_appeals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingAppealRead"][];
+                };
+            };
+            /** @description An admin session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ReadStandingAppeal permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_admin_standing_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingAppealRead"];
+                };
+            };
+            /** @description An admin session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ReadStandingAppeal permission is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when missing or outside caller scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_admin_standing_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideStandingAppealRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingAppealRead"];
+                };
+            };
+            /** @description An admin session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DecideStandingAppeal permission (College Dean) required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when missing or outside Dean's college. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description REQUEST_ALREADY_DECIDED when already decided. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECISION_REMARKS_REQUIRED when remarks are empty. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -12455,6 +17360,8 @@ export interface operations {
     list_users_api_v1_admin_users_get: {
         parameters: {
             query?: {
+                /** @description Filter by role: STUDENT, FACULTY, ADMIN, or SUPERADMIN (case-insensitive). Omit for every role. Anything else is 422 VALIDATION_ERROR. */
+                role?: string | null;
                 /** @description Filter by account status. Omit for both. */
                 is_active?: boolean | null;
                 /** @description Filter by email verification. Omit for both. */
@@ -12474,7 +17381,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_UserRead_"];
+                    "application/json": components["schemas"]["Page_UserListItem_"];
                 };
             };
             /** @description Validation Error */
@@ -12538,6 +17445,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_users_api_v1_admin_users_export_get: {
+        parameters: {
+            query?: {
+                /** @description Filter by role: STUDENT, FACULTY, ADMIN, or SUPERADMIN (case-insensitive). Omit for every role. Anything else is 422 VALIDATION_ERROR. */
+                role?: string | null;
+                /** @description Filter by account status. Omit for both. */
+                is_active?: boolean | null;
+                /** @description Filter by email verification. Omit for both. */
+                is_verified?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
@@ -12896,6 +17839,57 @@ export interface operations {
             };
         };
     };
+    list_backups_api_v1_superadmin_backups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupList"];
+                };
+            };
+        };
+    };
+    restore_status_api_v1_superadmin_backups__backup_id__restore_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                backup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RestoreStatusRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     request_restore_api_v1_superadmin_backups__backup_id__restore_requests_post: {
         parameters: {
             query?: never;
@@ -12954,6 +17948,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_summary_api_v1_superadmin_monitoring_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthSummaryRead"];
+                };
+            };
+        };
+    };
+    list_errors_api_v1_superadmin_monitoring_errors_get: {
+        parameters: {
+            query?: {
+                /** @description Default: 7 days before `to`. */
+                from?: string | null;
+                /** @description Default: now. */
+                to?: string | null;
+                /** @description An error code. */
+                code?: string | null;
+                /** @description An HTTP status, 400-599. */
+                status?: number | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_alerts_api_v1_superadmin_monitoring_alerts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertsRead"];
                 };
             };
         };
@@ -13062,6 +18136,101 @@ export interface operations {
                 content?: never;
             };
             /** @description DECISION_REMARKS_REQUIRED for rejection; VALIDATION_ERROR for final approval without vpaaReference. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_admin_shift_requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftRequestRead"][];
+                };
+            };
+            /** @description A live MFA-verified Admin session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE when ReadShiftRequest is missing. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    decide_admin_shift_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftRequestDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftRequestRead"];
+                };
+            };
+            /** @description A live MFA-verified Admin session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE when DecideShiftRequest is missing or the caller's role cannot perform that decision. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when missing or outside the Dean's college scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description APPROVAL_OUT_OF_ORDER, REQUEST_ALREADY_DECIDED, or SHIFT_TARGET_CURRICULUM_MISSING when applying to a program with no active curriculum. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECISION_REMARKS_REQUIRED when rejecting without remarks. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -13548,6 +18717,317 @@ export interface operations {
                 content?: never;
             };
             /** @description APPROVAL_OUT_OF_ORDER or VERSION_CONFLICT; nothing changes. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECISION_REMARKS_REQUIRED when rejecting without remarks. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_admin_grade_appeals: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeAppealPage"];
+                };
+            };
+            /** @description AUTH_SESSION_EXPIRED or AUTH_MFA_REQUIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: the position lacks access. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_admin_grade_appeal_evidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The evidence file the student uploaded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                };
+            };
+            /** @description AUTH_SESSION_EXPIRED or AUTH_MFA_REQUIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: the position lacks access. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: missing, not escalated, or outside the caller's scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_admin_grade_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeAppealDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeAppealDecisionRead"];
+                };
+            };
+            /** @description AUTH_SESSION_EXPIRED or AUTH_MFA_REQUIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE: the position lacks access. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND: missing, not escalated, or outside the Chair's department. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description REQUEST_ALREADY_DECIDED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECISION_REMARKS_REQUIRED: rejection without remarks. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_admin_evaluation_results: {
+        parameters: {
+            query?: {
+                sectionId?: string | null;
+                termId?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationResultPage"];
+                };
+            };
+            /** @description AUTH_SESSION_EXPIRED or AUTH_MFA_REQUIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing ReadAllFacultyEvaluation (Registrar, Finance). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND for a section outside your scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_admin_records_requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRecordsRequestRead"][];
+                };
+            };
+            /** @description An MFA-completed Admin session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE when lacking ReadRecordsRequest. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    decide_admin_records_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordsRequestDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRecordsRequestRead"];
+                };
+            };
+            /** @description An MFA-completed Admin session is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_INSUFFICIENT_ROLE when lacking IssueRecords. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESOURCE_NOT_FOUND when missing or outside scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RECORDS_CLEARANCE_INCOMPLETE (with details.holds[]) or REQUEST_ALREADY_DECIDED. */
             409: {
                 headers: {
                     [name: string]: unknown;
