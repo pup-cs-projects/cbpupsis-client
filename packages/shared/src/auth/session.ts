@@ -1,8 +1,13 @@
 import { ApiError, isPasswordChangeRequired } from "../api/errors";
+import { IDLE_TIMEOUT_MS } from "./idle";
 
 export interface Tokens {
   accessToken: string;
   refreshToken: string;
+  /** True when the account still holds a temporary password. Only a sign-in answer says so. */
+  passwordChangeRequired?: boolean;
+  /** How long the API lets this session sit idle. Left out by an API that does not say. */
+  idleTimeoutSeconds?: number;
 }
 
 /**
@@ -44,6 +49,16 @@ export interface Session {
    */
   lastActivity(): number | null;
   /**
+   * The API's idle timeout for this session in milliseconds, or 15 minutes when it has not said.
+   * It outlives the session, so sign-in can say how long was too long.
+   */
+  idleTimeoutMs(): number;
+  /**
+   * True from a sign-in with a temporary password until it is replaced, so the app can go
+   * straight to the password change instead of waiting for a 403.
+   */
+  mustChangePassword(): boolean;
+  /**
    * Returns the unsubscribe function. On `expired`, `reason` is the API's own sentence for why
    * it ended the session, when it gave one.
    */
@@ -84,10 +99,16 @@ function clearTabStorage() {
 export function createSession({ refresh, logout }: SessionOptions): Session {
   let tokens: Tokens | null = null;
   let activity: number | null = null;
+  let idleTimeout = IDLE_TIMEOUT_MS;
   let refreshing: Promise<Tokens | null> | null = null;
   let restoring: Promise<boolean> | null = null;
   const listeners = new Set<(event: SessionEvent, reason?: string) => void>();
   const changeListeners = new Set<() => void>();
+
+  function readIdleTimeout(next: Tokens, otherwise: number) {
+    idleTimeout =
+      next.idleTimeoutSeconds === undefined ? otherwise : next.idleTimeoutSeconds * 1000;
+  }
 
   function emit(event: SessionEvent, reason?: string) {
     listeners.forEach((listener) => listener(event, reason));
@@ -144,8 +165,10 @@ export function createSession({ refresh, logout }: SessionOptions): Session {
             await logout(next.refreshToken).catch(() => undefined);
             return null;
           }
-          tokens = next;
-          return next;
+          // A refresh never says whether the password is temporary, so it cannot clear that.
+          tokens = { ...next, passwordChangeRequired: current.passwordChangeRequired };
+          readIdleTimeout(next, idleTimeout);
+          return tokens;
         } catch (error) {
           expire(current, error);
           return null;
@@ -163,6 +186,7 @@ export function createSession({ refresh, logout }: SessionOptions): Session {
     signIn(next) {
       tokens = next;
       activity = Date.now();
+      readIdleTimeout(next, IDLE_TIMEOUT_MS);
       emit("signed-in");
     },
 
@@ -175,6 +199,7 @@ export function createSession({ refresh, logout }: SessionOptions): Session {
               if (!tokens) {
                 tokens = next;
                 activity = Date.now();
+                readIdleTimeout(next, IDLE_TIMEOUT_MS);
               }
               return true;
             },
@@ -207,6 +232,10 @@ export function createSession({ refresh, logout }: SessionOptions): Session {
     },
 
     lastActivity: () => activity,
+
+    idleTimeoutMs: () => idleTimeout,
+
+    mustChangePassword: () => tokens?.passwordChangeRequired === true,
 
     subscribe(listener) {
       listeners.add(listener);

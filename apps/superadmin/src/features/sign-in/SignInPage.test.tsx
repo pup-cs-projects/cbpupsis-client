@@ -160,6 +160,25 @@ describe("superadmin sign-in (US-104)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(REUSED);
   });
 
+  it("goes straight to the password change when the second factor says so, without another call", async () => {
+    const api = mockApi({
+      "POST /auth/superadmin/login": { status: 200, body: challenge(false) },
+      "POST /auth/superadmin/mfa/verify": {
+        status: 200,
+        body: { ...tokens, passwordChangeRequired: true },
+      },
+    });
+    const router = renderApp("/");
+
+    const user = await signInWithPassword();
+    await enterCode(user, "123456", /verify and sign in/i);
+
+    expect(await screen.findByRole("heading", { name: "Choose your own password" })).toHaveFocus();
+    expect(screen.getByText(/Your account has a temporary password/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/change-password");
+    expect(api.called("GET /superadmin/me")).toHaveLength(0);
+  });
+
   it("goes from the second factor straight to the password change while a temporary password is pending", async () => {
     mockApi({
       "POST /auth/superadmin/login": { status: 200, body: challenge(false) },

@@ -2,7 +2,12 @@ import type { AccountConfig } from "@cbpupsis/account";
 import { createStudentAccountApi, createStudentPaymentsApi } from "@cbpupsis/shared/account";
 import { createApiClient } from "@cbpupsis/shared/api";
 import { createAcademicCalendarApi } from "@cbpupsis/shared/calendar";
-import { createPasswordApi, createSession, createStudentAuthApi } from "@cbpupsis/shared/auth";
+import {
+  createPasswordApi,
+  createSession,
+  createStudentAuthApi,
+  keepSessionAlive,
+} from "@cbpupsis/shared/auth";
 import { createNotificationsApi, createStudentDashboardApi } from "@cbpupsis/shared/dashboard";
 import {
   createStudentAddDropApi,
@@ -89,7 +94,7 @@ export const account: AccountConfig = {
   portalName: "Student Portal",
   session,
   passwordApi,
-  keepAlive: () => session.authorized(authApi.me),
+  keepAlive: () => keepSessionAlive(session, authApi),
 };
 
 /** The header bell: the caller's own notifications. */

@@ -300,3 +300,47 @@ describe("lastActivity", () => {
     expect(session.lastActivity()).toBe(1_000);
   });
 });
+
+describe("what the API says about the session", () => {
+  const minutes = (count: number) => count * 60_000;
+
+  it("uses 15 minutes until an answer gives the idle timeout, and a refresh may change it", async () => {
+    const { session, refresh } = setup();
+    session.signIn(first);
+    expect(session.idleTimeoutMs()).toBe(minutes(15));
+
+    refresh.mockResolvedValue({ ...second, idleTimeoutSeconds: 1200 });
+    await session.authorized(callAcceptingOnly("access-2"));
+    expect(session.idleTimeoutMs()).toBe(minutes(20));
+  });
+
+  it("keeps the sign-in's idle timeout when a refresh leaves it out, and drops it on the next sign-in", async () => {
+    const { session } = setup();
+    session.signIn({ ...first, idleTimeoutSeconds: 600 });
+    await session.authorized(callAcceptingOnly("access-2"));
+    expect(session.idleTimeoutMs()).toBe(minutes(10));
+
+    session.signIn(first);
+    expect(session.idleTimeoutMs()).toBe(minutes(15));
+  });
+
+  it("reads the idle timeout when it restores after a reload", async () => {
+    const { session } = setup(
+      vi
+        .fn<(token?: string) => Promise<Tokens>>()
+        .mockResolvedValue({ ...second, idleTimeoutSeconds: 600 }),
+    );
+    await session.restore();
+    expect(session.idleTimeoutMs()).toBe(minutes(10));
+  });
+
+  it("remembers a temporary password through a refresh, until a new pair replaces it", async () => {
+    const { session } = setup();
+    session.signIn({ ...first, passwordChangeRequired: true });
+    await session.authorized(callAcceptingOnly("access-2"));
+    expect(session.mustChangePassword()).toBe(true);
+
+    session.signIn(second);
+    expect(session.mustChangePassword()).toBe(false);
+  });
+});

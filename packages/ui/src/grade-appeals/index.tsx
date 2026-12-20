@@ -11,6 +11,7 @@ import {
 import { ApiError, errorMessage } from "@cbpupsis/shared/api";
 import {
   GRADE_APPEAL_REMARKS_MAX,
+  gradeAppealEvidenceName,
   REVIEW_GRADE_APPEAL_STATUS_LABELS,
   type GradeAppealDecision,
   type GradeAppealDecisionKind,
@@ -22,6 +23,7 @@ import {
 } from "@cbpupsis/shared/forms/grade-appeals";
 
 import { ModalDialog } from "../components/ModalDialog";
+import { saveBlob } from "../lib/saveBlob";
 
 const button =
   "focus-visible:outline-offset-0! inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-brand-maroon bg-white px-4 py-2 text-sm font-semibold text-brand-maroon hover:bg-brand-paper disabled:cursor-not-allowed disabled:opacity-50";
@@ -37,6 +39,8 @@ export const GRADE_APPEAL_PAGE_SIZE = 20;
 export interface GradeAppealReviewSource {
   list: (query: PageQuery, signal?: AbortSignal) => Promise<GradeAppealPage>;
   decide: (appealId: string, input: GradeAppealDecision) => Promise<GradeAppealDecisionResult>;
+  /** The student's evidence file. */
+  evidence: (appealId: string) => Promise<Blob>;
 }
 
 const DECISION_COPY: Record<GradeAppealDecisionKind, { title: string; done: string }> = {
@@ -98,9 +102,71 @@ function fileSize(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-/** The evidence on record. The API has no download yet, so this names the file, nothing more. */
-function evidence(appeal: GradeAppealReview): string {
+/** The evidence on record, as its type and size: "PDF, 2 KB". */
+function evidenceSummary(appeal: GradeAppealReview): string {
   return `${FILE_KINDS[appeal.evidenceContentType] ?? "File"}, ${fileSize(appeal.evidenceSize)}`;
+}
+
+/** The evidence's type and size, and a button that saves the file. */
+function Evidence({
+  appeal,
+  load,
+}: {
+  appeal: GradeAppealReview;
+  load: GradeAppealReviewSource["evidence"];
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const running = useRef(false);
+  const errorId = useId();
+  const student = gradeAppealStudent(appeal);
+
+  async function download() {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      saveBlob(await load(appeal.appealId), gradeAppealEvidenceName(appeal.evidenceContentType));
+    } catch (failure) {
+      setError(
+        failure instanceof ApiError && failure.status === 404
+          ? "This file is not available."
+          : `We couldn't download the file. ${errorMessage(failure)}`,
+      );
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <p className="whitespace-nowrap">{evidenceSummary(appeal)}</p>
+      {/* aria-disabled, not disabled: the button keeps keyboard focus while the file loads. */}
+      <button
+        type="button"
+        className={
+          button + " mt-2 whitespace-nowrap aria-disabled:cursor-default aria-disabled:opacity-70"
+        }
+        aria-label={busy ? `Downloading evidence of ${student}` : `Download evidence of ${student}`}
+        aria-disabled={busy || undefined}
+        aria-describedby={error ? errorId : undefined}
+        onClick={() => void download()}
+      >
+        {busy ? "Downloading…" : "Download evidence"}
+      </button>
+      {error && (
+        <p
+          id={errorId}
+          role="alert"
+          className="text-brand-maroon mt-2 max-w-48 text-xs break-words"
+        >
+          {error}
+        </p>
+      )}
+    </>
+  );
 }
 
 const filedDate = (iso: string) =>
@@ -258,7 +324,9 @@ export function GradeAppealReviewList({
                     <td className="max-w-xs px-4 py-4 align-top break-words whitespace-pre-line">
                       {appeal.reason}
                     </td>
-                    <td className="px-4 py-4 align-top whitespace-nowrap">{evidence(appeal)}</td>
+                    <td className="px-4 py-4 align-top">
+                      <Evidence appeal={appeal} load={source.evidence} />
+                    </td>
                     <td className="px-4 py-4 align-top">
                       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                         <StatusIcon status={appeal.status} />

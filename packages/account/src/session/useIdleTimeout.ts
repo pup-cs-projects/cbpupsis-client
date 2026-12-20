@@ -21,7 +21,7 @@ export function useIdleTimeout() {
 
   const check = useCallback(() => {
     const last = session.lastActivity();
-    const state = last === null ? null : idleState(last, Date.now());
+    const state = last === null ? null : idleState(last, Date.now(), session.idleTimeoutMs());
     if (state?.phase === "ended") void session.timeOut();
     const next = state?.phase === "warning" ? state.endsAt : null;
     if (shown.current === null && next !== null) returnFocus.current = document.activeElement;
@@ -34,7 +34,7 @@ export function useIdleTimeout() {
     return () => window.clearInterval(timer);
   }, [check]);
 
-  // Any authenticated request restarts the API's idle clock; this one asks for nothing else.
+  // Any authenticated request restarts the API's idle clock; this one does only that.
   const stay = useMutation({
     mutationFn: keepAlive,
     retry: false,

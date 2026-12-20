@@ -1,7 +1,7 @@
 import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
 import * as parse from "../api/parse";
-import type { Schemas } from "./common";
+import { parseSessionFacts, type Schemas } from "./common";
 import type { Session, Tokens } from "./session";
 
 // Password recovery (US-105) and the first-sign-in password change. Every role uses the same
@@ -155,10 +155,11 @@ export function createPasswordApi(client: ApiClient) {
       const data = parse.record(
         await client.request("/auth/change-password", { body, accessToken }),
       );
-      // This pair carries no role field, unlike the role sign-ins, so there is none to check.
+      // Every portal shares this call, and an older API sends no role here, so none is checked.
       return {
         accessToken: parse.string(data.access_token),
         refreshToken: parse.string(data.refresh_token),
+        ...parseSessionFacts(data),
       };
     },
   };

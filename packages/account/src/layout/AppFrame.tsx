@@ -1,6 +1,6 @@
 import { Outlet } from "@tanstack/react-router";
 
-import { AccountContext, type AccountConfig } from "../context";
+import { AccountContext, useAccount, type AccountConfig } from "../context";
 import { IdleWarning } from "../session/IdleWarning";
 import { SessionWatcher } from "../session/SessionWatcher";
 import { useIdleTimeout } from "../session/useIdleTimeout";
@@ -19,6 +19,7 @@ export function AppFrame({ config }: { config: AccountConfig }) {
 }
 
 function Frame() {
+  const { session } = useAccount();
   const { endsAt, stay, signOut, returnFocus } = useIdleTimeout();
   useSearchEngineTags();
   const warning = endsAt !== null;
@@ -31,6 +32,7 @@ function Frame() {
       {warning && (
         <IdleWarning
           endsAt={endsAt}
+          timeoutMs={session.idleTimeoutMs()}
           staying={stay.isPending}
           stayError={stay.error}
           signingOut={signOut.isPending}
