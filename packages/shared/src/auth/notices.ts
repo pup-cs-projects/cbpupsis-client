@@ -1,4 +1,8 @@
-import { IDLE_TIMEOUT_MS } from "./idle";
+/** "15 minutes", "1 minute": a length of time in whole minutes, never less than one. */
+export function minutesText(ms: number): string {
+  const minutes = Math.max(1, Math.round(ms / 60_000));
+  return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+}
 
 /**
  * Sentences that tell a person what just happened after a redirect, shown with role="status".
@@ -13,7 +17,8 @@ export const NOTICES = {
    */
   sessionEnded: "Your session has ended. Sign in again to continue.",
   /** This client signed the person out when the idle warning ran out. */
-  timedOut: `You were signed out after ${IDLE_TIMEOUT_MS / 60_000} minutes of inactivity. Sign in again to continue.`,
+  timedOut: (timeoutMs: number) =>
+    `You were signed out after ${minutesText(timeoutMs)} of inactivity. Sign in again to continue.`,
   /** After a reset link was redeemed (AC-105.6). The API returns only `sessionsRevoked`. */
   passwordReset:
     "Your password has been changed, and every other session was signed out. Sign in with your new password.",

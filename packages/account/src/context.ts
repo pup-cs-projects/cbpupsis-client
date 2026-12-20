@@ -8,7 +8,7 @@ export interface AccountConfig {
   /** The app's one session. */
   session: Session;
   passwordApi: PasswordApi;
-  /** Any authenticated request. Staying signed in sends one, which restarts the API's idle clock. */
+  /** Restarts the API's idle clock, for "Stay signed in". */
   keepAlive: () => Promise<unknown>;
 }
 

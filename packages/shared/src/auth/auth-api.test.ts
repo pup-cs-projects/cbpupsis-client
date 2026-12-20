@@ -3,8 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
 import { createAdminAuthApi } from "./admin";
-import { parseChallenge } from "./common";
+import { keepSessionAlive, parseChallenge } from "./common";
 import { createFacultyAuthApi } from "./faculty";
+import { createSession } from "./session";
 import { createStudentAuthApi } from "./student";
 import { createSuperadminAuthApi } from "./superadmin";
 import { parseProvisioningUri } from "./totp";
@@ -233,5 +234,72 @@ describe("parseProvisioningUri", () => {
 
   it("rejects a URI that is not a TOTP provisioning URI", () => {
     expect(() => parseProvisioningUri("https://example.com/?secret=x")).toThrow(ApiError);
+  });
+});
+
+describe("session facts on token answers", () => {
+  const credentials = { studentNumber: "x", birthdate: "x", password: "x" };
+
+  it("reads the temporary password flag and the idle timeout when the API sends them", async () => {
+    respond({ ...pair("student"), passwordChangeRequired: true, idleTimeoutSeconds: 600 });
+
+    await expect(createStudentAuthApi(client).login(credentials)).resolves.toEqual({
+      accessToken: "a",
+      refreshToken: "r",
+      passwordChangeRequired: true,
+      idleTimeoutSeconds: 600,
+    });
+  });
+
+  it("refuses an idle timeout that is not a positive number", async () => {
+    respond({ ...pair("student"), idleTimeoutSeconds: 0 });
+
+    await expect(createStudentAuthApi(client).login(credentials)).rejects.toMatchObject({
+      code: "INVALID_RESPONSE",
+    });
+  });
+});
+
+describe("staying signed in", () => {
+  function signedIn() {
+    const session = createSession({ refresh: vi.fn(), logout: vi.fn() });
+    session.signIn({ accessToken: "a", refreshToken: "r" });
+    return session;
+  }
+
+  it("calls keep-alive with the session's token and nothing else", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await keepSessionAlive(signedIn(), createFacultyAuthApi(client));
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("http://api.test/api/v1/auth/keep-alive");
+    expect(init.method).toBe("POST");
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer a");
+  });
+
+  it("reads the account instead when the API has no keep-alive yet", async () => {
+    const api = {
+      keepAlive: vi.fn().mockRejectedValue(new ApiError(404, undefined)),
+      me: vi.fn().mockResolvedValue({}),
+    };
+
+    await keepSessionAlive(signedIn(), api);
+
+    expect(api.me).toHaveBeenCalledWith("a");
+  });
+
+  it("ends the session when keep-alive says it idled out", async () => {
+    const session = signedIn();
+    const api = {
+      keepAlive: vi.fn().mockRejectedValue(new ApiError(401, "AUTH_SESSION_EXPIRED")),
+      me: vi.fn(),
+    };
+
+    await expect(keepSessionAlive(session, api)).rejects.toMatchObject({ status: 401 });
+    expect(session.isSignedIn()).toBe(false);
+    expect(api.me).not.toHaveBeenCalled();
   });
 });

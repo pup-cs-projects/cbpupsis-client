@@ -24,14 +24,15 @@ export function useMe() {
 
 /**
  * The last step of signing in: load the account, then open the portal. An account that still
- * holds a temporary password goes to the password change instead (SessionWatcher sends it), so
- * the dashboard never flashes first.
+ * holds a temporary password goes to the password change instead, so the dashboard never flashes
+ * first. The sign-in answer says so; an API that does not yet answers 403 here.
  */
 export function useEnterPortal() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   return useMutation({
     mutationFn: async () => {
+      if (session.mustChangePassword()) return "change-password" as const;
       try {
         await queryClient.fetchQuery(meQuery);
       } catch (error) {
@@ -42,9 +43,11 @@ export function useEnterPortal() {
     },
     onSuccess: (next) => {
       // A session that ended meanwhile has already gone back to sign-in, with the reason.
-      if (next === "portal" && session.isSignedIn()) {
-        void navigate({ to: "/dashboard", replace: true });
-      }
+      if (!session.isSignedIn()) return;
+      void navigate({
+        to: next === "portal" ? "/dashboard" : "/change-password",
+        replace: true,
+      });
     },
   });
 }

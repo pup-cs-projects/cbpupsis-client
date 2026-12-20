@@ -25,7 +25,12 @@ export function SessionWatcher() {
             : event === "timed-out"
               ? { expired: "idle" }
               : {},
-        state: event === "expired" && reason ? { sessionEndedReason: reason } : {},
+        state:
+          event === "expired" && reason
+            ? { sessionEndedReason: reason }
+            : event === "timed-out"
+              ? { idleTimeoutMs: session.idleTimeoutMs() }
+              : {},
       });
     });
     const stopChange = session.onPasswordChangeRequired(

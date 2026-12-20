@@ -5,6 +5,7 @@ import {
   createPasswordApi,
   createProfileApi,
   createSession,
+  keepSessionAlive,
 } from "@cbpupsis/shared/auth";
 import { createAdminEnrollmentApi } from "@cbpupsis/shared/enrollment";
 import { createAdminFeeApi } from "@cbpupsis/shared/fees";
@@ -33,5 +34,5 @@ export const account: AccountConfig = {
   portalName: "Admin Portal",
   session,
   passwordApi,
-  keepAlive: () => session.authorized(authApi.me),
+  keepAlive: () => keepSessionAlive(session, authApi),
 };

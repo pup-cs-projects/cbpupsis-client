@@ -23,6 +23,8 @@ declare module "@tanstack/history" {
      * rather than the address, so it is never bookmarked, shared, or logged with the URL.
      */
     sessionEndedReason?: string;
+    /** The idle timeout that ran out, so sign-in can say how long it was, even after a reload. */
+    idleTimeoutMs?: number;
   }
 }
 
